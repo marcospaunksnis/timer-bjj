@@ -76,7 +76,7 @@ body.tv{max-width:none;height:100vh;overflow:hidden;padding:1.4vw 2vw;display:gr
 body.tv>header{grid-area:head}body.tv .stage{grid-area:stage;display:flex;flex-direction:column;justify-content:center;padding:2vw}
 body.tv .warn{grid-area:warn;font-size:1.9vw}body.tv .board{grid-area:board;overflow:hidden;padding:1.2vw}
 body.tv .next{grid-area:next;font-size:1.7vw}body.tv .ctl{grid-area:ctl}body.tv .tl{grid-area:tl;align-self:center;height:1.4vw}
-body.tv #dia,body.tv .tabs,body.tv details,body.tv .foot,body.tv>.row,body.tv .note{display:none!important}
+body.tv #dia,body.tv .tabs,body.tv details,body.tv #musbox,body.tv .foot,body.tv>.row,body.tv .note{display:none!important}
 body.tv header h1{font-size:2vw}body.tv header h1 small{font-size:1vw}body.tv .kind{font-size:1.2vw;padding:.5vw 1.2vw}body.tv .blk{font-size:1.3vw}
 body.tv .name{font-size:3.4vw}body.tv .time{font-size:14vw;margin:1vw 0}body.tv .sub{font-size:1.3vw}
 body.tv .cols{grid-template-columns:1fr}body.tv .bh{font-size:1.1vw}body.tv .ct{font-size:1.1vw}
@@ -110,6 +110,11 @@ body.tv .ctl button{font-size:1.4vw;padding:1vw}
 <div class="ctl"><button id="prev">⏮ Voltar</button><button class="play" id="play">▶ Iniciar</button><button id="skip">Pular ⏭</button></div>
 <div class="tl" id="tl"></div>
 <div class="row"><button id="reset">Recomeçar a aula</button><span>Toque numa etapa da lista para ir direto até ela.</span></div>
+<details id="musbox"><summary>🎵 Músicas da aula <span id="tri" style="color:#C9A227"></span></summary>
+<p style="font-size:13px;color:#9C968A;margin:8px 0">Baixe as faixas da trilha do dia na Central de trilhas (Tonus) e escolha os arquivos aqui. Eles ficam salvos só neste aparelho. A principal toca na aula, o DESAFIO no desafio e o ALONGAMENTO no cool down.</p>
+<div id="musrows" style="display:flex;flex-direction:column;gap:8px"></div>
+<div class="row" style="margin-top:10px"><label><input type="checkbox" id="muson" checked> Tocar músicas</label><label>Volume <input type="range" id="musvol" min="0" max="1" step="0.05" value="0.8"></label></div>
+</details>
 <details><summary>Aula completa</summary><ol id="list"></ol></details>
 <p class="foot">Marcos Paunksnis - Ph.D · Tonus Mooca · Programação de dezembro</p>
 
@@ -327,6 +332,7 @@ burn:{nome:'Burn Christmas',foco:'Aula especial de 19/12. Full Body metabólico 
    note:'Último bloco! Fora: frequência cardíaca. Dentro: força de membros inferiores.',
    cols:F(['Dual DB Sprawl · sprawl c/ 2 DB'],['DB Stiff · stiff c/ 2 DB'])}]}
 };
+const TRI={1:'FEV/TONUS/01',2:'FEV/TONUS/A',3:'FEV/TONUS/02',4:'FEV/TONUS/B',5:'DEZ/TONUS/01',6:'FEV/TONUS/03',7:'FEV/TONUS/04',8:'FEV/TONUS/C',9:'JUL/TONUS/02',10:'DEZ/TONUS/01',11:'FEV/TONUS/D',12:'DEZ/TONUS/02',13:'JUL/TONUS/B',14:'JUL/TONUS/C',15:'JUL/TONUS/03',16:'DEZ/TONUS/02',17:'JUL/TONUS/D',18:'JUL/TONUS/04',19:'DEZ/TONUS/03',20:'OUT/TONUS/01',21:'DEZ/TONUS/A',22:'OUT/TONUS/02',23:'OUT/TONUS/A',24:'DEZ/TONUS/03',25:'OUT/TONUS/03',26:'DEZ/TONUS/04',27:'DEZ/TONUS/B',28:'OUT/TONUS/04',29:'NOV/TONUS/D',30:'DEZ/TONUS/04',31:'OUT/TONUS/05'};
 const ORDER=['upper1','upper2','upper3','upper4','lower1','lower2','lower3','lower4','ga1','ga2','full1','full2','full3','full4','full5','full6','full7','burn'];
 // Calendário Tonus dezembro/2026
 const CAL={1:'upper1',2:'ga1',3:'upper2',4:'lower1',5:'full1',6:'full2',7:'lower2',8:'upper3',9:'ga2',10:'upper4',11:'lower3',12:'full3',13:'full4',14:'lower1',15:'upper2',16:'ga1',17:'upper1',18:'lower4',19:'burn',20:'full1',21:'lower3',22:'upper4',23:'ga2',24:'full6',25:'full2',26:'full4',27:'full3',28:'lower4',29:'upper3',30:'ga1',31:'full5'};
@@ -417,6 +423,7 @@ function render(){
  $('tot').textContent=`Aula: ${fmt(done())} / ${fmt(total())}`;
  const n=$('note');if(s.note){n.hidden=false;n.textContent=s.note}else n.hidden=true;
  $('fill').style.width=(100*(1-left/s.sec))+'%';
+ syncMusic();
  const nx=seq[idx+1];$('next').innerHTML=nx?`A seguir: <span>${nx.name}</span> · ${fmt(nx.sec)}`:'Última etapa da aula';
  $('play').textContent=running?'⏸ Pausar':(done()>0?'▶ Continuar':'▶ Iniciar');
  [...$('tl').children].forEach((e,i)=>{e.className=i<idx?'done':i===idx?'cur':''});
@@ -428,14 +435,44 @@ function build(){
  let acc=0;$('list').innerHTML=seq.map((s,i)=>{const st=fmt(acc);acc+=s.sec;return `<li><span class="dot" style="background:${C[s.type]}"></span><span>${st}</span><span>${s.name}${s.set?' · '+s.set:''}</span><span class="d">${fmt(s.sec)}</span></li>`}).join('');
  [...$('list').children].forEach((e,i)=>e.onclick=()=>go(i));
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.p===cur));
- $('aula').textContent=AULAS[cur].nome+' · '+(DIAS[cur]?DIAS[cur].map(dl).join(', '):'feriados estaduais')+(cur===todayId?' · hoje':'');
+ $('aula').textContent=AULAS[cur].nome+' · '+(curDay?dl(String(curDay).padStart(2,'0'))+(curDay===todayD?' (hoje)':'')+' · 🎵 '+TRI[curDay]:'feriados estaduais');
+ loadSlots();
  render();
 }
 const DIAS={};Object.entries(CAL).forEach(([d,id])=>(DIAS[id]=DIAS[id]||[]).push(String(d).padStart(2,'0')));
 const SEM=['dom','seg','ter','qua','qui','sex','sáb'],dl=d=>`${SEM[new Date(2026,11,+d).getDay()]} ${d}/12`;
 $('tabs').innerHTML=ORDER.map(id=>`<button class="tab${id===todayId?' today':''}" data-p="${id}">${AULAS[id].nome}<small>${DIAS[id]?DIAS[id].join(' · ')+'/12':'feriados'}</small></button>`).join('');
-$('dia').innerHTML='<option value="">📅 Escolher pelo dia</option>'+Object.entries(CAL).map(([d,id])=>`<option value="${id}">${dl(String(d).padStart(2,'0'))} · ${AULAS[id].nome}${id===todayId&&+d===now.getDate()?' (hoje)':''}</option>`).join('');
-$('dia').onchange=e=>{const v=e.target.value;e.target.value='';if(v){const b=document.querySelector(`.tab[data-p="${v}"]`);b&&b.click()}};
+$('dia').innerHTML='<option value="">📅 Escolher pelo dia</option>'+Object.entries(CAL).map(([d,id])=>`<option value="${d}">${dl(String(d).padStart(2,'0'))} · ${AULAS[id].nome}${id===todayId&&+d===now.getDate()?' (hoje)':''}</option>`).join('');
+$('dia').onchange=e=>{const d=+e.target.value;e.target.value='';if(d){forceDay=d;const id=CAL[d];if(id===cur){curDay=d;forceDay=null;build()}else{const b=document.querySelector(`.tab[data-p="${id}"]`);b&&b.click()}}};
+// ---------- músicas (arquivos do próprio aparelho, IndexedDB) ----------
+let curDay=null,forceDay=null,musOn=true,SRC={},slotNow=null,pos={},slotsCode=null;
+const todayD=(now.getFullYear()===2026&&now.getMonth()===11)?now.getDate():null;
+function pickDay(id){const ds=Object.keys(CAL).map(Number).filter(d=>CAL[d]===id);return ds.find(d=>d>=(todayD||1))||ds[0]||null}
+curDay=pickDay(cur);
+const mus=new Audio();mus.setAttribute('playsinline','');mus.volume=.8;mus.onloadedmetadata=()=>{if(pos[slotNow])try{mus.currentTime=pos[slotNow]}catch(e){}};
+mus.onended=()=>{if(slotNow)pos[slotNow]=0};
+const DB=new Promise(r=>{try{const q=indexedDB.open('tonusMus',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+async function dbGet(k){const d=await DB;if(!d)return null;return new Promise(r=>{try{const t=d.transaction('f').objectStore('f').get(k);t.onsuccess=()=>r(t.result||null);t.onerror=()=>r(null)}catch(e){r(null)}})}
+async function dbPut(k,v){const d=await DB;if(!d)return false;return new Promise(r=>{try{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})}
+const SLOTS=[['main','Trilha principal (aula)'],['ch','DESAFIO'],['cd','ALONGAMENTO']];
+async function loadSlots(force){
+ const code=curDay?TRI[curDay]:null;$('tri').textContent=code?'· '+code:'';
+ if(code===slotsCode&&!force)return;slotsCode=code;
+ Object.values(SRC).forEach(u=>u&&URL.revokeObjectURL(u));SRC={};pos={};slotNow=null;mus.pause();
+ $('musrows').innerHTML=code?SLOTS.map(([s,l])=>`<label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700"><span style="min-width:150px">${l}</span><span id="mn-${s}" style="color:#9C968A;flex:1">nenhuma</span><input type="file" accept="audio/*,.mp3" data-s="${s}" style="max-width:220px"></label>`).join(''):'<span style="color:#9C968A">Aula sem data no calendário.</span>';
+ document.querySelectorAll('#musrows input').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;const ok=await dbPut(code+'|'+i.dataset.s,{name:f.name,blob:f});if(!ok)alert('Não consegui salvar neste navegador; a música vale só até fechar a página.');if(!ok){SRC[i.dataset.s]=URL.createObjectURL(f);$('mn-'+i.dataset.s).textContent=f.name}else loadSlots(true)});
+ if(!code)return;
+ for(const [s] of SLOTS){const r=await dbGet(code+'|'+s);if(r&&slotsCode===code){SRC[s]=URL.createObjectURL(r.blob);$('mn-'+s).textContent=r.name}}
+}
+function slotFor(s){return s.type==='cd'?'cd':s.type==='ch'?'ch':'main'}
+function syncMusic(){
+ if(!musOn){if(!mus.paused)mus.pause();return}
+ const w=slotFor(seq[idx]),sl=SRC[w]?w:(SRC.main?'main':null);
+ if(sl!==slotNow){if(slotNow)pos[slotNow]=mus.currentTime;slotNow=sl;if(sl){mus.src=SRC[sl]}else mus.pause()}
+ if(sl){if(running&&pre<=0&&mus.paused)mus.play().catch(()=>{});else if((!running)&&!mus.paused)mus.pause()}
+}
+$('muson').onchange=e=>{musOn=e.target.checked;syncMusic()};
+$('musvol').oninput=e=>{mus.volume=+e.target.value};
 function go(i){idx=Math.max(0,Math.min(seq.length-1,i));left=seq[idx].sec;save();render()}
 function advance(){if(idx<seq.length-1){idx++;left=seq[idx].sec;const t=seq[idx].type;beep(t==='rest'||t==='trans'?520:1040,.45,.35);save()}else{running=false;left=0;beep(660,.8,.35);relWake()}render()}
 async function getWake(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
@@ -452,7 +489,7 @@ $('skip').onclick=()=>{go(idx+1)};
 $('prev').onclick=()=>{if(seq[idx].sec-left>3)go(idx);else go(idx-1)};
 $('reset').onclick=()=>{running=false;relWake();go(0)};
 $('snd').onclick=()=>{unlock();sound=!sound;$('snd').textContent='Som: '+(sound?'ligado':'desligado');if(sound)setTimeout(()=>beep(880,.3,.35),60)};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.p===cur)return;running=false;pre=0;relWake();cur=b.dataset.p;seq=P[cur];idx=0;left=seq[0].sec;save();build()});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.p===cur)return;running=false;pre=0;relWake();cur=b.dataset.p;curDay=forceDay||pickDay(cur);forceDay=null;seq=P[cur];idx=0;left=seq[0].sec;save();build()});
 function setTV(on){document.body.classList.toggle('tv',on);$('tvb').textContent=on?'📱 Sair da TV':'📺 Modo TV';try{localStorage.setItem('tonusTV',on?'1':'')}catch(e){}
  if(on){try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
  else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}}
