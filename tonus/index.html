@@ -460,6 +460,8 @@ async function loadSlots(force){
  if(code===slotsCode&&!force)return;slotsCode=code;
  Object.values(SRC).forEach(u=>u&&URL.revokeObjectURL(u));SRC={};pos={};slotNow=null;mus.pause();
  $('musrows').innerHTML=code?SLOTS.map(([s,l])=>`<label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700"><span style="min-width:150px">${l}</span><span id="mn-${s}" style="color:#9C968A;flex:1">nenhuma</span><input type="file" accept="audio/*,.mp3" data-s="${s}" style="max-width:220px"></label>`).join(''):'<span style="color:#9C968A">Aula sem data no calendário.</span>';
+ if(code)$('musrows').insertAdjacentHTML('afterbegin',`<label style="display:block;padding:12px;border:2px dashed #C9A227;border-radius:12px;font-weight:800;text-align:center;cursor:pointer">📂 Escolher as 3 faixas de uma vez<input type="file" accept="audio/*,.mp3" multiple id="musall" style="display:none"></label>`);
+ if(code)$('musall').onchange=async e=>{for(const f of e.target.files){const sl=/desafio/i.test(f.name)?'ch':/along/i.test(f.name)?'cd':'main';await dbPut(code+'|'+sl,{name:f.name,blob:f})}loadSlots(true)};
  document.querySelectorAll('#musrows input').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;const ok=await dbPut(code+'|'+i.dataset.s,{name:f.name,blob:f});if(!ok)alert('Não consegui salvar neste navegador; a música vale só até fechar a página.');if(!ok){SRC[i.dataset.s]=URL.createObjectURL(f);$('mn-'+i.dataset.s).textContent=f.name}else loadSlots(true)});
  if(!code)return;
  for(const [s] of SLOTS){const r=await dbGet(code+'|'+s);if(r&&slotsCode===code){SRC[s]=URL.createObjectURL(r.blob);$('mn-'+s).textContent=r.name}}
