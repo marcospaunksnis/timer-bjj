@@ -89,7 +89,7 @@ body.tv .ctl button{font-size:1.4vw;padding:1vw}
 <header>
 <svg class="logo" viewBox="0 0 200 200"><rect width="200" height="200" rx="14" fill="#C9A227"/><path d="M46 46 H80 V154 H46" fill="none" stroke="#1A1A1A" stroke-width="16"/><path d="M154 46 H120 V154 H154" fill="none" stroke="#1A1A1A" stroke-width="16"/></svg>
 <h1>Timer Tonus<small id="aula"></small></h1>
-<div class="row"><button id="tvb">📺 Modo TV</button><button id="snd">Som: ligado</button></div>
+<div class="row"><button id="tvb">📺 Modo TV</button><button id="mpb">🎵 Pausar música</button><button id="snd">Som: ligado</button></div>
 </header>
 <select id="dia" style="font:800 16px Nunito;padding:12px;border-radius:12px;border:2px solid #C9A227;background:#1F1F1F;color:#F3EFE4"></select>
 <div class="tabs" id="tabs"></div>
@@ -113,7 +113,7 @@ body.tv .ctl button{font-size:1.4vw;padding:1vw}
 <details id="musbox"><summary>🎵 Músicas da aula <span id="tri" style="color:#C9A227"></span></summary>
 <p style="font-size:13px;color:#9C968A;margin:8px 0">Baixe as faixas da trilha do dia na Central de trilhas (Tonus) e escolha os arquivos aqui. Eles ficam salvos só neste aparelho. A principal toca na aula, o DESAFIO no desafio e o ALONGAMENTO no cool down.</p>
 <div id="musrows" style="display:flex;flex-direction:column;gap:8px"></div>
-<div class="row" style="margin-top:10px"><label><input type="checkbox" id="muson" checked> Tocar músicas</label><label>Volume <input type="range" id="musvol" min="0" max="1" step="0.05" value="0.8"></label></div>
+<div class="row" style="margin-top:10px"><label><input type="checkbox" id="muson" checked> Tocar músicas</label><label><input type="checkbox" id="muskeep" checked> Música continua quando pausar o tempo</label><label>Volume <input type="range" id="musvol" min="0" max="1" step="0.05" value="0.8"></label></div>
 </details>
 <details><summary>Aula completa</summary><ol id="list"></ol></details>
 <p class="foot">Marcos Paunksnis - Ph.D · Tonus Mooca · Programação de dezembro</p>
@@ -445,6 +445,7 @@ $('tabs').innerHTML=ORDER.map(id=>`<button class="tab${id===todayId?' today':''}
 $('dia').innerHTML='<option value="">📅 Escolher pelo dia</option>'+Object.entries(CAL).map(([d,id])=>`<option value="${d}">${dl(String(d).padStart(2,'0'))} · ${AULAS[id].nome}${id===todayId&&+d===now.getDate()?' (hoje)':''}</option>`).join('');
 $('dia').onchange=e=>{const d=+e.target.value;e.target.value='';if(d){forceDay=d;const id=CAL[d];if(id===cur){curDay=d;forceDay=null;build()}else{const b=document.querySelector(`.tab[data-p="${id}"]`);b&&b.click()}}};
 // ---------- músicas (arquivos do próprio aparelho, IndexedDB) ----------
+let musKeep=true,musHold=false,musStarted=false;
 let curDay=null,forceDay=null,musOn=true,SRC={},slotNow=null,pos={},slotsCode=null;
 const todayD=(now.getFullYear()===2026&&now.getMonth()===11)?now.getDate():null;
 function pickDay(id){const ds=Object.keys(CAL).map(Number).filter(d=>CAL[d]===id);return ds.find(d=>d>=(todayD||1))||ds[0]||null}
@@ -458,7 +459,7 @@ const SLOTS=[['main','Trilha principal (aula)'],['ch','DESAFIO'],['cd','ALONGAME
 async function loadSlots(force){
  const code=curDay?TRI[curDay]:null;$('tri').textContent=code?'· '+code:'';
  if(code===slotsCode&&!force)return;slotsCode=code;
- Object.values(SRC).forEach(u=>u&&URL.revokeObjectURL(u));SRC={};pos={};slotNow=null;mus.pause();
+ Object.values(SRC).forEach(u=>u&&URL.revokeObjectURL(u));SRC={};pos={};slotNow=null;mus.pause();musStarted=false;musHold=false;
  $('musrows').innerHTML=code?SLOTS.map(([s,l])=>`<label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700"><span style="min-width:150px">${l}</span><span id="mn-${s}" style="color:#9C968A;flex:1">nenhuma</span><input type="file" accept="audio/*,.mp3" data-s="${s}" style="max-width:220px"></label>`).join(''):'<span style="color:#9C968A">Aula sem data no calendário.</span>';
  if(code)$('musrows').insertAdjacentHTML('afterbegin',`<label style="display:block;padding:12px;border:2px dashed #C9A227;border-radius:12px;font-weight:800;text-align:center;cursor:pointer">📂 Escolher as 3 faixas de uma vez<input type="file" accept="audio/*,.mp3" multiple id="musall" style="display:none"></label>`);
  if(code)$('musall').onchange=async e=>{for(const f of e.target.files){const sl=/desafio/i.test(f.name)?'ch':/along/i.test(f.name)?'cd':'main';await dbPut(code+'|'+sl,{name:f.name,blob:f})}loadSlots(true)};
@@ -471,8 +472,13 @@ function syncMusic(){
  if(!musOn){if(!mus.paused)mus.pause();return}
  const w=slotFor(seq[idx]),sl=SRC[w]?w:(SRC.main?'main':null);
  if(sl!==slotNow){if(slotNow)pos[slotNow]=mus.currentTime;slotNow=sl;if(sl){mus.src=SRC[sl]}else mus.pause()}
- if(sl){if(running&&pre<=0&&mus.paused)mus.play().catch(()=>{});else if((!running)&&!mus.paused)mus.pause()}
+ if(running&&pre<=0)musStarted=true;
+ const want=sl&&musStarted&&!musHold&&((running&&pre<=0)||musKeep);
+ if(want&&mus.paused)mus.play().catch(()=>{});else if(!want&&!mus.paused)mus.pause();
+ const t=musHold||!musStarted?'🎵 Tocar música':'🎵 Pausar música';if($('mpb').textContent!==t)$('mpb').textContent=t;
 }
+$('muskeep').onchange=e=>{musKeep=e.target.checked;syncMusic()};
+$('mpb').onclick=()=>{unlock();if(!musStarted){musStarted=true;musHold=false}else musHold=!musHold;syncMusic()};
 $('muson').onchange=e=>{musOn=e.target.checked;syncMusic()};
 $('musvol').oninput=e=>{mus.volume=+e.target.value};
 function go(i){idx=Math.max(0,Math.min(seq.length-1,i));left=seq[idx].sec;save();render()}
@@ -489,7 +495,7 @@ $('play').onclick=()=>{unlock();
  running=!running;last=performance.now();pre=0;if(running&&left>=seq[idx].sec){pre=5;beep(660,.15,.3)}if(running)getWake();else relWake();render()};
 $('skip').onclick=()=>{go(idx+1)};
 $('prev').onclick=()=>{if(seq[idx].sec-left>3)go(idx);else go(idx-1)};
-$('reset').onclick=()=>{running=false;relWake();go(0)};
+$('reset').onclick=()=>{musStarted=false;musHold=false;pos={};slotNow=null;mus.pause();running=false;relWake();go(0)};
 $('snd').onclick=()=>{unlock();sound=!sound;$('snd').textContent='Som: '+(sound?'ligado':'desligado');if(sound)setTimeout(()=>beep(880,.3,.35),60)};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.p===cur)return;running=false;pre=0;relWake();cur=b.dataset.p;curDay=forceDay||pickDay(cur);forceDay=null;seq=P[cur];idx=0;left=seq[0].sec;save();build()});
 function setTV(on){document.body.classList.toggle('tv',on);$('tvb').textContent=on?'📱 Sair da TV':'📺 Modo TV';try{localStorage.setItem('tonusTV',on?'1':'')}catch(e){}
