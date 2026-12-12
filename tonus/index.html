@@ -467,7 +467,7 @@ async function loadSlots(force){
  if(!code)return;
  for(const [s] of SLOTS){const r=await dbGet(code+'|'+s);if(r&&slotsCode===code){SRC[s]=URL.createObjectURL(r.blob);$('mn-'+s).textContent=r.name}}
 }
-function slotFor(s){return s.type==='cd'?'cd':s.type==='ch'?'ch':'main'}
+function slotFor(s){return s.type==='cd'?'cd':(s.type==='ch'||(s.type==='rest'&&s.blk.startsWith('Desafio')))?'ch':'main'}
 function syncMusic(){
  if(!musOn){if(!mus.paused)mus.pause();return}
  const w=slotFor(seq[idx]),sl=SRC[w]?w:(SRC.main?'main':null);
