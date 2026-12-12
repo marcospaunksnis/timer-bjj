@@ -455,12 +455,12 @@ let cp=0,mus=PL[0].el,MV=.8,mg=null,graphOK=false;const FADE=5;
 function graph(){if(graphOK||!ac)return;try{mg=ac.createGain();mg.gain.value=MV;mg.connect(ac.destination);PL.forEach(p=>{const sr=ac.createMediaElementSource(p.el);p.g=ac.createGain();sr.connect(p.g);p.g.connect(mg);p.el.volume=1});graphOK=true}catch(e){graphOK=false}}
 PL.forEach(p=>{p.el.onloadedmetadata=()=>{if(p.el===mus&&pos[slotNow])try{p.el.currentTime=pos[slotNow]}catch(e){}};p.el.onended=()=>{if(p.el===mus&&slotNow)pos[slotNow]=0}});
 function setG(p,v,t){
- if(graphOK&&p.g){const n=ac.currentTime,G=p.g.gain;G.cancelScheduledValues(n);if(!t){G.setValueAtTime(v,n);G.value=v}else{G.setValueAtTime(G.value,n);G.linearRampToValueAtTime(v,n+t)}p.v=v;return}
+ if(graphOK&&p.g){const n=ac.currentTime,G=p.g.gain;G.cancelScheduledValues(n);if(!t){G.setValueAtTime(v,n);G.value=v}else{const a=G.value,c=new Float32Array(64);for(let i=0;i<64;i++){const x=i/63;c[i]=v>a?a+(v-a)*Math.sin(x*Math.PI/2):v+(a-v)*Math.cos(x*Math.PI/2)}G.setValueCurveAtTime(c,n,t)}p.v=v;return}
  clearInterval(p.iv);if(!t){p.v=v;p.el.volume=Math.max(0,Math.min(1,v*MV));return}
- const st=p.v,steps=Math.round(t*10);let k=0;p.iv=setInterval(()=>{k++;p.v=st+(v-st)*k/steps;p.el.volume=Math.max(0,Math.min(1,p.v*MV));if(k>=steps)clearInterval(p.iv)},100)}
-function crossTo(src){
+ const st=p.v,steps=Math.round(t*10);let k=0;p.iv=setInterval(()=>{k++;const x=k/steps;p.v=v>st?st+(v-st)*Math.sin(x*Math.PI/2):v+(st-v)*Math.cos(x*Math.PI/2);p.el.volume=Math.max(0,Math.min(1,p.v*MV));if(k>=steps)clearInterval(p.iv)},100)}
+function crossTo(src,dur){const F=dur||FADE;
  const o=PL[cp],was=!o.el.paused;cp=1-cp;const n=PL[cp];mus=n.el;clearTimeout(n.to);n.el.src=src;
- if(was){setG(n,0);n.el.play().catch(()=>{});setG(n,1,FADE);setG(o,0,FADE);clearTimeout(o.to);o.to=setTimeout(()=>{if(o.el!==mus)o.el.pause()},FADE*1000+200)}
+ if(was){setG(n,0);n.el.play().catch(()=>{});setG(n,1,F);setG(o,0,F);clearTimeout(o.to);o.to=setTimeout(()=>{if(o.el!==mus)o.el.pause()},F*1000+200)}
  else{o.el.pause();setG(n,1)}
 }
 const pauseAll=()=>PL.forEach(p=>{if(!p.el.paused)p.el.pause()});
@@ -482,8 +482,10 @@ async function loadSlots(force){
 function slotFor(s){return s.type==='cd'?'cd':(s.type==='ch'||(s.type==='rest'&&s.blk.startsWith('Desafio')))?'ch':'main'}
 function syncMusic(){
  if(!musOn){pauseAll();return}
- const w=slotFor(seq[idx]),sl=SRC[w]?w:(SRC.main?'main':null);
- if(sl!==slotNow){if(slotNow)pos[slotNow]=mus.currentTime;slotNow=sl;if(sl)crossTo(SRC[sl]);else pauseAll()}
+ let w=slotFor(seq[idx]),dur=FADE;const nx=seq[idx+1];
+ if(running&&pre<=0&&nx&&left<=FADE&&slotFor(nx)!==w&&SRC[slotFor(nx)]){w=slotFor(nx);dur=Math.max(.5,left)}
+ const sl=SRC[w]?w:(SRC.main?'main':null);
+ if(sl!==slotNow){if(slotNow)pos[slotNow]=mus.currentTime;slotNow=sl;if(sl)crossTo(SRC[sl],dur);else pauseAll()}
  if(running&&pre<=0)musStarted=true;
  const want=sl&&musStarted&&!musHold&&((running&&pre<=0)||musKeep);
  if(want&&mus.paused){graph();if(ac&&ac.state!=='running')ac.resume();mus.play().catch(()=>{})}else if(!want)pauseAll();
