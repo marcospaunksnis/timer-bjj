@@ -471,21 +471,28 @@ const SLOTS=[['main','Trilha principal (aula)'],['ch','DESAFIO'],['cd','ALONGAME
 async function loadSlots(force){
  const code=curDay?TRI[curDay]:null;$('tri').textContent=code?'· '+code:'';
  if(code===slotsCode&&!force)return;slotsCode=code;
- Object.values(SRC).forEach(u=>u&&URL.revokeObjectURL(u));SRC={};pos={};slotNow=null;pauseAll();musStarted=false;musHold=false;
- $('musrows').innerHTML=code?SLOTS.map(([s,l])=>`<label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700"><span style="min-width:150px">${l}</span><span id="mn-${s}" style="color:#9C968A;flex:1">nenhuma</span><input type="file" accept="audio/*,.mp3" data-s="${s}" style="max-width:220px"></label>`).join(''):'<span style="color:#9C968A">Aula sem data no calendário.</span>';
+ Object.values(SRC).forEach(u=>u&&URL.revokeObjectURL(u));SRC={};pos={};slotNow=null;lastAuto='-';lastInd='-';pauseAll();musStarted=false;musHold=false;
+ $('musrows').innerHTML=code?SLOTS.map(([s,l])=>`<label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700"><span style="min-width:150px">${l}</span><span id="mn-${s}" style="color:#9C968A;flex:1">nenhuma</span><button type="button" data-pl="${s}" style="font:800 14px Nunito;padding:8px 12px;border-radius:10px;border:2px solid #C9A227;background:transparent;color:#F3EFE4">▶ Tocar</button><button type="button" data-rs="${s}" style="font:800 14px Nunito;padding:8px 12px;border-radius:10px;border:2px solid #2E2E2E;background:transparent;color:#F3EFE4">⟲ Do início</button><input type="file" accept="audio/*,.mp3" data-s="${s}" style="max-width:220px"></label>`).join(''):'<span style="color:#9C968A">Aula sem data no calendário.</span>';
  if(code)$('musrows').insertAdjacentHTML('afterbegin',`<label style="display:block;padding:12px;border:2px dashed #C9A227;border-radius:12px;font-weight:800;text-align:center;cursor:pointer">📂 Escolher as 3 faixas de uma vez<input type="file" accept="audio/*,.mp3" multiple id="musall" style="display:none"></label>`);
  if(code)$('musall').onchange=async e=>{for(const f of e.target.files){const sl=/desafio/i.test(f.name)?'ch':/along/i.test(f.name)?'cd':'main';await dbPut(code+'|'+sl,{name:f.name,blob:f})}loadSlots(true)};
+ document.querySelectorAll('#musrows [data-pl]').forEach(b=>b.onclick=e=>{e.preventDefault();playSlot(b.dataset.pl,false)});
+ document.querySelectorAll('#musrows [data-rs]').forEach(b=>b.onclick=e=>{e.preventDefault();playSlot(b.dataset.rs,true)});
  document.querySelectorAll('#musrows input[data-s]').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;const ok=await dbPut(code+'|'+i.dataset.s,{name:f.name,blob:f});if(!ok)alert('Não consegui salvar neste navegador; a música vale só até fechar a página.');if(!ok){SRC[i.dataset.s]=URL.createObjectURL(f);$('mn-'+i.dataset.s).textContent=f.name}else loadSlots(true)});
  if(!code)return;
  for(const [s] of SLOTS){const r=await dbGet(code+'|'+s);if(r&&slotsCode===code){SRC[s]=URL.createObjectURL(r.blob);$('mn-'+s).textContent=r.name}}
 }
+let lastAuto='-',lastInd='-';
+function playSlot(s,fromStart){unlock();if(!SRC[s])return;if(slotNow&&slotNow!==s)pos[slotNow]=mus.currentTime;if(fromStart)pos[s]=0;musStarted=true;musHold=false;{const w=slotFor(seq[idx]);lastAuto=SRC[w]?w:(SRC.main?'main':null)}
+ if(s!==slotNow){slotNow=s;crossTo(SRC[s],1)}else if(fromStart){try{mus.currentTime=0}catch(e){}}
+ if(mus.paused){graph();if(ac&&ac.state!=='running')ac.resume();mus.play().catch(()=>{})}lastInd='-';syncMusic()}
 function slotFor(s){return s.type==='cd'?'cd':(s.type==='ch'||(s.type==='rest'&&s.blk.startsWith('Desafio')))?'ch':'main'}
 function syncMusic(){
  if(!musOn){pauseAll();return}
  let w=slotFor(seq[idx]),dur=FADE;const nx=seq[idx+1];
  if(running&&pre<=0&&nx&&left<=FADE&&w==='ch'&&slotFor(nx)==='cd'&&SRC.cd){w=slotFor(nx);dur=Math.max(.5,left)}
  const sl=SRC[w]?w:(SRC.main?'main':null);
- if(sl!==slotNow){if(slotNow)pos[slotNow]=mus.currentTime;slotNow=sl;if(sl)crossTo(SRC[sl],dur);else pauseAll()}
+ if(sl!==lastAuto){lastAuto=sl;if(sl!==slotNow){if(slotNow)pos[slotNow]=mus.currentTime;slotNow=sl;if(sl)crossTo(SRC[sl],dur);else pauseAll()}}
+ const ind=(musStarted&&!musHold&&!mus.paused)?slotNow:null;if(ind!==lastInd){lastInd=ind;document.querySelectorAll('#musrows [data-pl]').forEach(b=>{const on=b.dataset.pl===ind;b.textContent=on?'🔊 Tocando':'▶ Tocar';b.style.background=on?'#C9A227':'transparent';b.style.color=on?'#1A1A1A':'#F3EFE4'})}
  if(running&&pre<=0)musStarted=true;
  const want=sl&&musStarted&&!musHold&&((running&&pre<=0)||musKeep);
  if(want&&mus.paused){graph();if(ac&&ac.state!=='running')ac.resume();mus.play().catch(()=>{})}else if(!want)pauseAll();
@@ -509,7 +516,7 @@ $('play').onclick=()=>{unlock();
  running=!running;last=performance.now();pre=0;if(running&&left>=seq[idx].sec){pre=5;beep(660,.15,.3)}if(running)getWake();else relWake();render()};
 $('skip').onclick=()=>{go(idx+1)};
 $('prev').onclick=()=>{if(seq[idx].sec-left>3)go(idx);else go(idx-1)};
-$('reset').onclick=()=>{musStarted=false;musHold=false;pos={};slotNow=null;pauseAll();running=false;relWake();go(0)};
+$('reset').onclick=()=>{musStarted=false;musHold=false;pos={};slotNow=null;lastAuto='-';pauseAll();running=false;relWake();go(0)};
 $('snd').onclick=()=>{unlock();sound=!sound;$('snd').textContent='Som: '+(sound?'ligado':'desligado');if(sound)setTimeout(()=>beep(880,.3,.35),60)};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.p===cur)return;running=false;pre=0;relWake();cur=b.dataset.p;curDay=forceDay||pickDay(cur);forceDay=null;seq=P[cur];idx=0;left=seq[0].sec;save();build()});
 function setTV(on){document.body.classList.toggle('tv',on);$('tvb').textContent=on?'📱 Sair da TV':'📺 Modo TV';try{localStorage.setItem('tonusTV',on?'1':'')}catch(e){}
