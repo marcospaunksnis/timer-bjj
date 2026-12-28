@@ -89,6 +89,7 @@ h1 span{color:var(--red)}
 .wi{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;color:var(--txt);font-family:inherit;cursor:pointer}
 .wi b{font-size:16px}.wi span{display:block;color:var(--mut);font-size:12.5px;line-height:1.45;margin-top:3px}
 .dots{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;margin:14px 0 6px}
+#lad.rest{background:#0f2a1c}#ladNext:disabled{background:#1c4a33;color:#bfe8d1}
 .dots i{height:8px;border-radius:4px;background:#2a2a2f}.dots i.d{background:var(--ok)}.dots i.c{background:var(--red)}
 #ladNext{margin-top:auto;padding:24px 16px;font-size:26px}
 .l2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -141,7 +142,7 @@ h1 span{color:var(--red)}
 <div id="lad"><div class="in">
   <div class="top"><span id="ladTop">TREINO POR TEMPO</span><button class="x" id="ladExit">✕ Sair</button></div>
   <div id="ladList" style="display:none">
-    <h2 style="margin-bottom:12px">Treinos por tempo</h2>
+    <h2 style="margin-bottom:12px">Treinos prontos</h2>
     <div class="presets" id="wodF"></div>
     <div id="wods"></div>
   </div>
@@ -464,6 +465,7 @@ const rp=(n,f)=>Array.from({length:n},(_,i)=>f(i)),mf=(v,a,b)=>v?b:a,L2=(goal,gr
 const HM=["Versão","muda a distância ou as calorias",["Homens","Mulheres"],["homens","mulheres"]],CO=["Colete","homens 9 kg · mulheres 6 kg",["Sem","Com"],["sem colete","com colete"]];
 const HAL=["Halteres","homens 16 a 22 kg · mulheres 9 a 16 kg"],CX=["Caixa","homens 60 cm · mulheres 50 cm"],R400="Remo ou ski 500/400 m · BikeErg 1000/800 m · air bike 32/24 cal",HS="Hang snatches com halter (25 por braço)";
 const BL=[[10,"Agachamentos"],[8,"Hang snatches alternados com halter"],[6,HR],[4,"Hang clean & jerks alternados com halter"],[2,"Burpees sobre o halter"]],SB=[[3,"Sandbag ao ombro"],[6,"Box jumps"],[30,"Double unders"]];
+const C5A=[["200 m",C2],[25,WB],[20,"Abdominais (carga opcional)"],["200 m","Corrida com a wall ball"]],C5B=[["200 m",C2],[24,"Avanços andando com a wall ball acima da cabeça"],[60,"Mountain climbers"],["200 m","Corrida com a wall ball"]];
 const WODS=[
  {id:"escada",eq:"Kettlebell",name:"Escada 1 a 10",desc:"10 rounds subindo, sem descanso programado.",view:"seq",
   rounds:()=>Array.from({length:10},(_,i)=>[[i+1,"Burpees"],[2*i+2,"Agachamentos"],[3*i+3,"Swings com kettlebell"]]),
@@ -585,20 +587,45 @@ const WODS=[
   rounds:v=>{const d=[100,"Double unders"],b=[mf(v,"30 cal","24 cal"),"Air bike"],h=[30,HR],o=[20,"Shoulder to overhead com halteres"];return[[d,b,h,o,d],[o,h,b,d]]},
   load:[HAL],
   notes:[["No lugar dos halteres","Barra: homens 52 a 61 kg · mulheres 36 a 43 kg"],["No lugar dos double unders","200 single unders"],["No lugar da air bike","Remo ou ski 500/400 m · BikeErg 1000/800 m · corrida 400 m"]],
-  lv:L2(20,14,12,0)}
+  lv:L2(20,14,12,0)},
+ {id:"amrapsup",m:"amrap",min:20,name:"AMRAP de superiores",desc:"4 exercícios em sequência, sem parar.",eq:"Halteres · remo · GHD · barra fixa",view:"same",opt:HM,
+  rounds:v=>[[[12,"Supino com halteres"],[mf(v,"10 cal","7 cal"),"Remo"],[8,"GHD sit-ups"],[6,"Barra fixa"]]],
+  load:[["Halteres","homens 18 a 22 kg · mulheres 9 a 18 kg"]],
+  notes:[["No lugar dos halteres","Supino com barra: homens 43 a 57 kg · mulheres 25 a 43 kg"],["No lugar do remo","Ski ou BikeErg 10/7 cal · air bike 8/6 cal · corrida 100 m"],["No lugar do GHD","Toes to bar, V-up, elevação de pernas com carga ou abdominal com carga"],["No lugar da barra fixa","Com salto, com elástico ou remada invertida, no TRX ou na argola"]],
+  lv:[0,1].map(()=>({txt:"Iniciante: 4 a 5 rounds<br>Intermediário: 5 a 7 rounds<br>Avançado: 7 a 9 rounds",short:"4 a 9 rounds",rd:[[7,"Nível avançado!"],[5,"Nível intermediário!"],[4,"Nível iniciante."]]}))},
+ {id:"amrapdupla",m:"amrap",min:20,name:"AMRAP sozinho ou em dupla",desc:"Um round de trabalho, um de descanso.",eq:"Halteres",view:"same",
+  opt:["Formato","sozinho: descansa o tempo que levou no round",["Sozinho","Dupla"],["sozinho","em dupla"]],
+  rounds:()=>[[[10,HR],[8,"Power cleans com 2 halteres"],[6,"Push jerks com 2 halteres"],[4,"Burpees"]]],
+  load:[["Halteres","homens 16 a 22 kg · mulheres 9 a 16 kg<br>Avançado: homens 27 kg · mulheres 18 kg"]],
+  notes:[["Sozinho","Quando você toca em Round feito, o app conta o descanso igual ao tempo do round e avisa a hora de voltar"],["Dupla","Um faz o round inteiro enquanto o outro descansa. Depois trocam"]],
+  lv:[{r11:1,txt:"Meta: 7 a 9 rounds",short:"7 a 9 rounds",rd:[[7,"Meta batida!"]]},{duo:1,txt:"Meta: 7 a 9 rounds para cada um (14 a 18 no total)",short:"",rd:[[14,"Meta batida!"]]}]},
+ {id:"cada5",m:"int",every:300,n:6,name:"A cada 5 min x 6",desc:"Dois circuitos que se alternam.",eq:"Wall ball · corrida",
+  rounds:()=>rp(6,i=>i%2?C5B:C5A),
+  show:()=>[["Rounds 1, 3 e 5",C5A],["Rounds 2, 4 e 6",C5B]],
+  load:[["Wall ball","homens 9 kg · mulheres 6 kg"]],
+  notes:[["Se não der para fechar em 5 min","20 wall balls, 15 abdominais, 18 avanços e 40 mountain climbers. Se ainda faltar tempo, corra 150 m em vez de 200 m"],["No lugar da corrida","Remo, ski ou BikeErg 20/15 cal · air bike 16/12 cal. A corrida com carga pode ser sem carga"],["No lugar das wall balls","Thruster com a wall ball, com halteres ou landmine, ou agachamento abraçando a bola"],["No lugar dos avanços","Avanço goblet ou sem carga"]],
+  lv:[{txt:"Mantenha o mesmo ritmo nos 6 rounds<br>Termine com 20 a 30 s de folga, ou seja, em até 4:30",short:"round em até 4:30",sec:[[270,"Folga garantida em todos os rounds!"]]}]},
+ {id:"e2mom",m:"int",every:120,n:10,name:"Barra a cada 2 min x 10",desc:"6 movimentos curtos por round.",eq:"Barra",view:"same",
+  rounds:()=>rp(10,()=>[[3,"Levantamento terra"],[3,"Hang squat cleans"],[3,"Burpees sobre a barra"],[3,"Power cleans"],[3,"Agachamentos frontais"],[3,"Burpees sobre a barra"]]),
+  load:[["Barra","homens 61 kg · mulheres 43 kg<br>Avançado: homens 70 kg · mulheres 48 kg<br>Adaptado: homens 52 kg · mulheres 34 kg"]],
+  notes:[["Se não der para manter os 2 min","Termine o round e descanse 1 min inteiro antes do próximo"],["No lugar da barra","2 halteres ou 2 kettlebells"],["No lugar do burpee sobre a barra","Burpee comum ou down up"]],
+  lv:[{txt:"Tempo de cada round<br>Meta: até 1:30<br>Ótimo: até 1:15<br>🔥 Abaixo de 1:00",short:"round em até 1:30",sec:[[60,"🔥 Absurdo!"],[75,"Ótimo ritmo!"],[90,"Meta batida!"]]}]},
+ {id:"amraplivre",m:"amrap",min:12,name:"AMRAP livre",desc:"Escolha a duração e conte os rounds do seu treino.",eq:"Você escolhe",rounds:()=>[[]],adj:[["min","Duração",1,60,1]],lv:[{}]},
+ {id:"intlivre",m:"int",every:60,n:10,name:"Intervalo livre",desc:"EMOM, E2MOM ou o intervalo que você quiser.",eq:"Você escolhe",rounds:()=>rp(W.n,()=>[]),adj:[["every","A cada",15,600,15],["n","Rounds",1,60,1]],lv:[{}]}
 ];
+try{const a=JSON.parse(localStorage.getItem("tp_adj")||"{}");WODS.forEach(w=>{if(w.adj&&a[w.id])w.adj.forEach(([k,,lo,hi])=>{const v=a[w.id][k];if(v>=lo&&v<=hi)w[k]=v})})}catch(e){}
 let W=WODS[0],LR=W.rounds(0);
-const lkey=()=>W.id==="escada"?String(lv):W.id+"-"+lv; // "0" e "1" mantêm os tempos já salvos da escada
+const lkey=()=>W.id==="escada"?String(lv):W.id+"-"+(W.adj?W.adj.map(a=>W[a[0]]).join("x"):lv); // "0" e "1" mantêm os tempos já salvos da escada
 let wf="Todos";
 function wodList(){lst="list";$("lad").style.display="flex";$("ladList").style.display="block";$("ladCfg").style.display=$("ladRun").style.display="none";$("ladTop").textContent="TEAM PAUNKSNIS";
   const F=$("wodF"),B=$("wods"),bt=ladBest();F.innerHTML=B.innerHTML="";
-  ["Todos","Halteres","Kettlebell","Barra","Sem máquina"].forEach(f=>{const b=document.createElement("button");b.className="chip"+(f===wf?" on":"");b.textContent=f;b.onclick=()=>{wf=f;wodList()};F.appendChild(b)});
-  WODS.filter(w=>{const q=w.eq.split(" · ");return wf==="Todos"||(wf==="Sem máquina"?!/BikeErg|air bike|remo|GHD/i.test(w.eq):q.includes(wf))}).forEach(w=>{
+  ["Todos","AMRAP","Intervalo","Halteres","Kettlebell","Barra","Sem máquina"].forEach(f=>{const b=document.createElement("button");b.className="chip"+(f===wf?" on":"");b.textContent=f;b.onclick=()=>{wf=f;wodList()};F.appendChild(b)});
+  WODS.filter(w=>{const q=w.eq.split(" · ");return wf==="Todos"||(wf==="AMRAP"?w.m==="amrap":wf==="Intervalo"?w.m==="int":(wf==="Sem máquina"?!/BikeErg|air bike|remo|GHD/i.test(w.eq):q.includes(wf)))}).forEach(w=>{
     const g=w.lv[0].goal,t=w.lv.map((_,i)=>bt[w.id==="escada"?String(i):w.id+"-"+i]).filter(Boolean);
-    const b=document.createElement("button");b.className="wi";b.innerHTML=`<b>${w.name}</b><span>${w.eq}<br>Meta: abaixo de ${g} min${t.length?` · seu melhor: ${lfmt(Math.min(...t))}`:""}</span>`;
+    const b=document.createElement("button");b.className="wi";b.innerHTML=`<b>${w.name}</b><span>${w.eq}<br>${w.m?[xSub(w),w.lv[0].short].filter(Boolean).join(" · "):`Por tempo · meta abaixo de ${g} min`}${t.length?` · seu melhor: ${w.m==="amrap"?Math.max(...t)+(Math.max(...t)>1?" rounds":" round"):lfmt(Math.min(...t))+(w.m?" por round":"")}`:""}</span>`;
     b.onclick=()=>{W=w;lv=0;ladOpen()};B.appendChild(b)});
 }
-$("wodOpen").textContent=`🔥 ${WODS.length} treinos por tempo`;$("wodOpen").onclick=()=>{wodList();$("lad").scrollTop=0};
+$("wodOpen").textContent=`🔥 ${WODS.length} treinos prontos`;$("wodOpen").onclick=()=>{wodList();$("lad").scrollTop=0};
 let lv=0,lr=1,lsplit=[],lt0=0,lacc=0,lst="cfg",lint=null,lel=null,lprep=null;
 const lfmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const lT=()=>lacc+(lst==="run"||lst==="prep"?(Date.now()-lt0)/1000:0);
@@ -606,22 +633,84 @@ function lplay(src){if(!src)return;try{if(!lel)lel=new Audio();lel.src=src;lel.p
 function ladBest(){try{return JSON.parse(localStorage.getItem("tp_ladder")||"{}")}catch(e){return{}}}
 const lrow=(t,sub,r)=>`<div class="row"><label>${t}${sub?`<small>${sub}</small>`:""}</label>${r||""}</div>`;
 const lcard=(t,h)=>`<div class="card"><h3>${t}</h3>${h}</div>`;
-function ladCfgShow(){const L=W.lv[lv],b=ladBest()[lkey()];LR=W.rounds(lv);let h=`<h2>${W.name}</h2><div class="sub" style="font-size:14px;line-height:1.5;margin-bottom:14px">${W.desc} Termine no menor tempo possível.</div>`;
+function ladCfgShow(){const L=W.lv[lv],b=ladBest()[lkey()];LR=W.rounds(lv);let h=`<h2>${W.name}</h2><div class="sub" style="font-size:14px;line-height:1.5;margin-bottom:14px">${W.desc} ${W.m==="amrap"?`Faça o máximo de rounds em ${W.min} min.`:W.m?`Comece um round a cada ${lfmt(W.every)}. O que sobrar é descanso.`:"Termine no menor tempo possível."}</div>`;
+  if(W.adj)h+=lcard("Ajuste",W.adj.map(([k,t])=>lrow(t,"",`<div class="step"><button data-a="${k}" data-d="-1">−</button><output>${k==="every"?lfmt(W[k]):k==="min"?W[k]+" min":W[k]}</output><button data-a="${k}" data-d="1">+</button></div>`)).join("")+(W.m==="int"?lrow("Tempo total","",`<b>${lfmt(W.every*W.n)}</b>`):""));else
   if(W.show)h+=W.show(lv).map(([t,r])=>lcard(t,r.map(([n,x])=>lrow(x,"",`<b style="white-space:nowrap">${n}</b>`)).join(""))).join("");
   else if(W.view==="seq")h+=lcard(`${LR.length} rounds`,LR[0].map(([,t],j)=>{const q=LR.map(r=>r[j][0]),n=q.map(x=>parseInt(x)),cal=typeof q[0]==="string"?q[0].replace(/^\d+/,""):"";
     return lrow(t,n.every(x=>x===n[0])?n[0]+cal+" por round":n.join("-")+cal,`<b style="white-space:nowrap">${n.reduce((x,y)=>x+y)}${cal} no total</b>`)}).join(""));
-  else if(W.view==="same")h+=lcard(`Em cada um dos ${LR.length} rounds`,LR[0].map(([n,t])=>lrow(t,"",`<b style="white-space:nowrap">${n}</b>`)).join(""));
+  else if(W.view==="same")h+=lcard(W.m==="amrap"?"Em cada round":`Em cada um dos ${LR.length} rounds`,LR[0].map(([n,t])=>lrow(t,"",`<b style="white-space:nowrap">${n}</b>`)).join(""));
   else h+=LR.map((r,i)=>lcard((W.u||"Round")+" "+(i+1),r.map(([n,t])=>lrow(t,"",`<b style="white-space:nowrap">${n}</b>`)).join(""))).join("");
   let c=(W.load||[]).map(x=>lrow(...x)).join("");
   if(W.opt)c+=lrow(W.opt[0],W.opt[1],`<div class="seg" id="ladOpt">${W.opt[2].map((x,i)=>`<button data-v="${i}" class="${i===lv?"on":""}">${x}</button>`).join("")}</div>`);
   if(c)h+=lcard(W.load?"Carga":"Versão",c);
+  if(L.txt)h+=lcard("Metas",`<div class="row"><label style="line-height:1.7">${L.txt}</label></div>`);
   if(L.goal)h+=lcard("Metas",`<div class="row"><label style="line-height:1.7">Meta: abaixo de ${L.goal} min<br>Ótimo: abaixo de ${L.great} min<br>🔥 Abaixo de ${L.fire} min${L.cap?`<br>Tempo limite: ${L.cap} min`:""}</label></div>`);
   if(W.notes)h+=lcard("Observações",W.notes.map(x=>lrow(...x)).join(""));
   $("ladInfo").innerHTML=h;
   document.querySelectorAll("#ladOpt button").forEach(x=>x.onclick=()=>{lv=+x.dataset.v;ladCfgShow()});
+  document.querySelectorAll("#ladInfo [data-a]").forEach(x=>x.onclick=()=>{const [k,,lo,hi,st]=W.adj.find(a=>a[0]===x.dataset.a);W[k]=Math.min(hi,Math.max(lo,W[k]+x.dataset.d*st));
+    try{const a=JSON.parse(localStorage.getItem("tp_adj")||"{}");a[W.id]=Object.fromEntries(W.adj.map(a=>[a[0],W[a[0]]]));localStorage.setItem("tp_adj",JSON.stringify(a))}catch(e){}ladCfgShow()});
+  if(W.m){$("ladLast").innerHTML=b?(W.m==="amrap"?`Seu melhor${W.opt?" "+W.opt[3][lv]:""}: <b>${b} ${b>1?"rounds":"round"}</b>`:`Melhor média por round: <b>${lfmt(b)}</b>`):"";return}
   $("ladLast").innerHTML=b?`Melhor tempo${W.opt?" "+W.opt[3][lv]:""}: <b>${lfmt(b)}</b>`:""}
-function ladOpen(){lst="cfg";$("lad").style.display="flex";$("ladList").style.display="none";$("ladCfg").style.display="block";$("ladRun").style.display="none";$("ladTop").textContent="TREINO POR TEMPO";ladCfgShow();$("lad").scrollTop=0}
+function ladOpen(){lst="cfg";$("lad").style.display="flex";$("ladList").style.display="none";$("ladCfg").style.display="block";$("ladRun").style.display="none";$("ladTop").textContent=W.m==="amrap"?"AMRAP":W.m?"INTERVALO FIXO":"TREINO POR TEMPO";ladCfgShow();$("lad").scrollTop=0}
+/* ---------- AMRAP e INTERVALO FIXO ----------
+   xd = duração de cada round feito (no intervalo, posição = round). xs = início do round atual. xr = fim do descanso 1:1.
+   Os avisos vão numa faixa de áudio única, então tocam com a tela bloqueada (menos o fim do descanso 1:1, que depende do toque). */
+let xd=[],xs=0,xr=0,xp=0,xlr=0,lel2=null,xsy=0;
+const xT=()=>W.m==="amrap"?W.min*60:W.every*W.n;
+const xSub=w=>w.adj?(w.m==="amrap"?"AMRAP":"Intervalo fixo"):w.m==="amrap"?`AMRAP ${w.min} min`:`${w.n} rounds a cada ${w.every/60} min`;
+function xbeep(k){if(!clipUrls[k])return;try{if(!lel2)lel2=new Audio();lel2.src=clipUrls[k];lel2.play().catch(()=>{})}catch(e){}}
+function xEvents(){const e=[[7,"count"],[8,"count"],[9,"count"],[10,"start"]],T=xT();
+  if(W.m==="int")for(let i=1;i<W.n;i++){const o=10+i*W.every;e.push([o-3,"count"],[o-2,"count"],[o-1,"count"],[o,"start"])}
+  if(W.m==="amrap"&&T>60)e.push([T,"ten"]);
+  e.push([10+T,"end"]);return e}
+const xRest=()=>W.m==="int"?!!xd[lr-1]:xr>0;
+function xDraw(){
+  const A=W.m==="amrap",R=xRest();$("ladDots").style.display=A?"none":"";
+  if(!A)$("ladDots").innerHTML=LR.map((_,i)=>`<i class="${xd[i]?"d":i===lr-1&&lst!=="done"?"c":""}"></i>`).join("");
+  $("lad").classList.toggle("rest",R&&lst!=="done"&&lst!=="cfg");
+  if(lst==="done")return;
+  const L=W.lv[lv];$("ladTop").textContent=A?`ROUND ${lr}${L.duo?" · PESSOA "+(lr%2?1:2):""}`:`ROUND ${lr}/${W.n}`;
+  const ex=A?LR[0]:LR[R&&lr<W.n?lr:lr-1],u=ex.some(x=>typeof x[0]==="string");$("ladEx").className=ex.length>3?"sm":"";
+  $("ladEx").innerHTML=(R&&ex.length?'<div class="plabel" style="text-align:center;margin-top:12px">A seguir</div>':"")+ex.map(([n,t])=>`<div class="lx${u?" u":""}"><b class="${typeof n==="string"?"t":""}">${n}</b>${t}</div>`).join("");
+  $("ladNext").disabled=R;$("ladNext").textContent=R?"Descanso":"Round feito";
+  $("ladPause").textContent=lst==="pause"?"Continuar":"Pausar";
+  $("ladBack").textContent="Desfazer";$("ladBack").style.visibility=(A?xd.length:R)?"visible":"hidden"}
+function xSync(){ // mantém a faixa de áudio no tempo do relógio
+  if(!lel||!clips||lst==="pause"||Date.now()-xsy<3000)return;xsy=Date.now();
+  const e=lT()+(lst==="run"?10:0);if(e>1&&(lel.paused||Math.abs(lel.currentTime-e)>1)){try{lel.currentTime=e;if(lel.paused)lel.play().catch(()=>{})}catch(x){}}}
+function xTick(){
+  const t=lT(),T=xT(),L=W.lv[lv];if(t>=T){xEnd();return}xSync();
+  if(W.m==="int"){
+    const r=Math.floor(t/W.every)+1;if(r!==lr){lr=r;xs=(r-1)*W.every;vib(VIB.start);xDraw()}
+    $("ladClock").textContent=fmt(W.every-(t-(lr-1)*W.every));
+    $("ladMsg").textContent=lst==="pause"?"⏸ Pausado":xd[lr-1]?`Feito em ${lfmt(xd[lr-1])}. Descanse.`:`Trabalho: ${lfmt(t-(lr-1)*W.every)}`;return}
+  if(xr&&t>=xr){xs=xr;xr=0;xbeep("start");vib(VIB.start);xDraw()}
+  $("ladClock").textContent=fmt(T-t);
+  $("ladMsg").textContent=lst==="pause"?"⏸ Pausado":xr?`Descanse ${fmt(xr-t)}`:xd.length?`${xd.length} ${xd.length>1?"rounds feitos":"round feito"} · último em ${lfmt(xd[xd.length-1])}`:"Vamos!"}
+function xNext(){
+  if(xRest())return;const t=lT();
+  if(W.m==="int"){const d=t-(lr-1)*W.every;if(d<1.5)return;xd[lr-1]=d;if(lr===W.n){xEnd();return}}
+  else{const d=t-xs;if(d<1.5)return;xd.push(d);xp=xs;xs=t;lr++;if(W.lv[lv].r11)xr=t+d}
+  xbeep("count");vib(80);xDraw();xTick()}
+function xBack(){
+  if(W.m==="int")xd[lr-1]=undefined;
+  else if(xd.length){const d=xd.pop();lr--;xs=xr?xp:Math.max(0,xs-d);xr=0}
+  xDraw();xTick()}
+function xEnd(){
+  const A=W.m==="amrap",L=W.lv[lv];lst="done";clearInterval(lint);if(lel)lel.pause();lplay(clipUrls.end);vib(VIB.end);try{lock&&lock.release()}catch(e){}
+  const ok=xd.filter(Boolean),avg=ok.length?ok.reduce((a,b)=>a+b)/ok.length:0,b=ladBest();let m="",nw=false;
+  if(A){const f=(L.rd||[]).find(x=>ok.length>=x[0]);m=f?f[1]:"Treino concluído!";if(ok.length&&(!b[lkey()]||ok.length>b[lkey()])){b[lkey()]=ok.length;nw=true}}
+  else if(ok.length===W.n){const mx=Math.max(...ok),f=(L.sec||[]).find(x=>mx<=x[0]);m=f?f[1]:"Todos os rounds fechados!";if(!b[lkey()]||avg<b[lkey()]){b[lkey()]=avg;nw=true}}
+  else m=`Você marcou ${ok.length} de ${W.n} rounds.`;
+  if(nw){m+=A?" Novo recorde.":" Nova melhor média.";try{localStorage.setItem("tp_ladder",JSON.stringify(b))}catch(e){}}
+  $("ladTop").textContent="FIM DO TREINO";$("ladClock").textContent=A?ok.length:avg?lfmt(avg):"✓";$("ladMsg").textContent=(A?(ok.length===1?"round completo. ":"rounds completos. "):avg?"média por round. ":"")+m;
+  const rows=A?xd:Array.from({length:W.n},(_,i)=>xd[i]);
+  $("ladEx").className="";$("ladEx").innerHTML=rows.length?'<div class="card" style="margin-top:12px"><h3>Tempo por round</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding:6px 0 10px;font-size:15px">'+rows.map((x,i)=>`<div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Round ${i+1}</span><b>${x?lfmt(x):"sem marca"}</b></div>`).join("")+"</div></div>":"";
+  $("ladNext").disabled=false;$("ladNext").textContent="De novo";$("ladPause").style.display=$("ladBack").style.display="none";xDraw()}
 function ladDraw(){
+  if(W.m){xDraw();return}
+  $("ladDots").style.display="";$("ladNext").disabled=false;$("ladBack").textContent="Voltar";
   $("ladDots").innerHTML=LR.map((_,i)=>`<i class="${i<lr-1?"d":i===lr-1&&lst!=="done"?"c":""}"></i>`).join("");
   if(lst==="done")return;
   $("ladTop").textContent=`${(W.u||"Round").toUpperCase()} ${lr}/${LR.length}`;
@@ -634,14 +723,15 @@ function ladTick(){
   if(lst==="prep"){const r=10-lT();if(r>0){$("ladClock").textContent=Math.ceil(r);$("ladMsg").textContent="Preparar";return}
     lt0+=10000;lst="run";vib(VIB.start);ladDraw()}
   if(lst==="done")return;
+  if(W.m){xTick();return}
   const t=lT(),L=W.lv[lv];
   if(L.cap&&t>=L.cap*60){ladEnd(true);return}
   $("ladClock").textContent=lfmt(t);
   $("ladMsg").textContent=lst==="pause"?"⏸ Pausado":lsplit.length?`${W.u?"Última etapa":"Último round"} em ${lfmt(lsplit[lsplit.length-1]-(lsplit[lsplit.length-2]||0))}`:L.goal?`Meta: abaixo de ${L.goal} min`:"Vamos!"}
 function ladBegin(){
-  if(clips){const pcm=new Int16Array(13*SR);[[7,"count"],[8,"count"],[9,"count"],[10,"start"]].forEach(([s,k])=>{const c=clips[k],o=s*SR;for(let i=0;i<c.length&&o+i<pcm.length;i++)pcm[o+i]=c[i]*32000});
+  if(clips){const pcm=new Int16Array(Math.ceil((W.m?14+xT():13)*SR));(W.m?xEvents():[[7,"count"],[8,"count"],[9,"count"],[10,"start"]]).forEach(([s,k])=>{const c=clips[k],o=s*SR;for(let i=0;i<c.length&&o+i<pcm.length;i++)pcm[o+i]=c[i]*32000});
     if(lprep)URL.revokeObjectURL(lprep);lprep=URL.createObjectURL(wavFromInt16(pcm));lplay(lprep)}
-  lr=1;lsplit=[];lacc=0;lt0=Date.now();lst="prep";wake();
+  xd=[];xs=xr=xp=0;xsy=Date.now();LR=W.rounds(lv);lr=1;lsplit=[];lacc=0;lt0=Date.now();lst="prep";wake();
   $("ladCfg").style.display="none";$("ladRun").style.display="flex";$("ladPause").style.display=$("ladBack").style.display="";
   ladDraw();clearInterval(lint);lint=setInterval(ladTick,100);ladTick()}
 function ladEnd(cap){
@@ -653,14 +743,14 @@ function ladEnd(cap){
   $("ladEx").className="";$("ladEx").innerHTML='<div class="card" style="margin-top:12px"><h3>Tempo por '+(W.u?"etapa":"round")+'</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding:6px 0 10px;font-size:15px">'+lsplit.map((x,i)=>`<div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">${W.u||"Round"} ${i+1}</span><b>${lfmt(x-(lsplit[i-1]||0))}</b></div>`).join("")+"</div></div>";
   $("ladNext").textContent="De novo";$("ladPause").style.display=$("ladBack").style.display="none";ladDraw()}
 $("ladStart").onclick=ladBegin;
-$("ladNext").onclick=()=>{if(lst==="done"){ladOpen();return}if(lst!=="run")return;
+$("ladNext").onclick=()=>{if(lst==="done"){ladOpen();return}if(lst!=="run")return;if(W.m){xNext();return}
   const t=lT();if(t-(lsplit[lsplit.length-1]||0)<1.5)return; // ignora toque duplo
   lsplit.push(t);lr++;if(lsplit.length===LR.length){ladEnd(false);return}
   lplay(clipUrls.count);vib(80);ladDraw();ladTick()};
-$("ladPause").onclick=()=>{if(lst==="run"){lacc=lT();lst="pause"}else if(lst==="pause"){lt0=Date.now();lst="run";wake()}ladDraw();ladTick()};
-$("ladBack").onclick=()=>{if((lst==="run"||lst==="pause")&&lr>1){lr--;lsplit.pop();ladDraw();ladTick()}};
+$("ladPause").onclick=()=>{if(lst==="run"){lacc=lT();lst="pause";if(W.m&&lel)lel.pause()}else if(lst==="pause"){lt0=Date.now();lst="run";wake();if(W.m&&lel&&clips){try{lel.currentTime=10+lacc;lel.play().catch(()=>{})}catch(e){}}}ladDraw();ladTick()};
+$("ladBack").onclick=()=>{if(W.m){if(lst==="run"||lst==="pause")xBack();return}if((lst==="run"||lst==="pause")&&lr>1){lr--;lsplit.pop();ladDraw();ladTick()}};
 $("ladExit").onclick=()=>{if(lst==="run"&&!$("ladExit").dataset.ok){const x=$("ladExit");x.dataset.ok=1;x.textContent="Toque de novo para sair";setTimeout(()=>{delete x.dataset.ok;x.textContent="✕ Sair"},2500);return}
-  const cl=lst==="list";clearInterval(lint);if(lel)lel.pause();if(cl){lst="cfg";$("lad").style.display="none"}else wodList();try{lock&&lock.release()}catch(e){}};
+  const cl=lst==="list";clearInterval(lint);$("lad").classList.remove("rest");$("ladNext").disabled=false;if(lel)lel.pause();if(cl){lst="cfg";$("lad").style.display="none"}else wodList();try{lock&&lock.release()}catch(e){}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(lst==="run"||lst==="prep")){wake();ladTick()}});
 renderCfg();renderClips();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
