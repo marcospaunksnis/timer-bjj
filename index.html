@@ -74,6 +74,19 @@ h1 span{color:var(--red)}
 #run.peak .ctrls #bPlay{background:#000;color:#fff}
 .x{background:none;border:0;color:inherit;font-size:15px;font-weight:600;opacity:.8;cursor:pointer;padding:6px}
 .tests{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 12px}.tests button{border:1px solid var(--line);background:#222227;color:var(--txt);border-radius:10px;padding:11px;font-weight:600;font-size:13px;cursor:pointer}.tests button:active{background:var(--red2)}
+/* ESCADA */
+#lad{display:none;position:fixed;inset:0;z-index:5;background:var(--bg);flex-direction:column;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+#lad .in{width:100%;max-width:520px;margin:0 auto;flex:1;display:flex;flex-direction:column}
+#lad h2{font-family:Oswald,sans-serif;font-size:26px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px}
+#ladRun{display:none;flex:1;flex-direction:column}
+#ladClock{font-family:Oswald,sans-serif;font-size:clamp(76px,25vw,140px);line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}
+#ladMsg{text-align:center;color:var(--mut);font-size:14px;font-weight:600;min-height:20px}
+.lx{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 18px;margin-top:8px;font-size:18px;font-weight:600}
+.lx b{font-family:Oswald,sans-serif;font-size:44px;line-height:1.15;min-width:58px;text-align:center;color:#fff}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:14px 0 6px}
+.dots i{height:8px;border-radius:4px;background:#2a2a2f}.dots i.d{background:var(--ok)}.dots i.c{background:var(--red)}
+#ladNext{margin-top:auto;padding:24px 16px;font-size:26px}
+.l2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .foot{text-align:center;font-size:11px;color:var(--mut);margin:14px 0 4px}
 </style>
 </head>
@@ -118,6 +131,34 @@ h1 span{color:var(--red)}
   <div class="foot">Prof. Dr. Marcos Paunksnis · CREF 129857-G/SP<br>Funciona com a tela bloqueada: o treino vira uma faixa de áudio, como música.<br>Use o volume do celular no máximo.</div>
 </div>
 
+<div id="lad"><div class="in">
+  <div class="top"><span id="ladTop">TREINO POR TEMPO</span><button class="x" id="ladExit">✕ Sair</button></div>
+  <div id="ladCfg">
+    <h2>Escada 1 a 10</h2>
+    <div class="sub" style="font-size:14px;line-height:1.5">10 rounds subindo, sem descanso programado. Termine no menor tempo possível.</div>
+    <div class="card" style="margin-top:14px"><h3>Em cada round</h3>
+      <div class="row"><label>Burpees<small>1-2-3-4-5-6-7-8-9-10</small></label><b>55 no total</b></div>
+      <div class="row"><label>Agachamento sem carga<small>2-4-6-8-10-12-14-16-18-20</small></label><b>110 no total</b></div>
+      <div class="row"><label>Swing com kettlebell<small>3-6-9-12-15-18-21-24-27-30</small></label><b>165 no total</b></div>
+    </div>
+    <div class="card"><h3>Carga</h3>
+      <div class="row"><label>Kettlebell<small>homens 24 a 32 kg · mulheres 16 a 24 kg</small></label></div>
+      <div class="row"><label>Colete<small>homens 9 kg · mulheres 6 kg</small></label><div class="seg" id="ladVest"><button data-v="0">Sem</button><button data-v="1">Com</button></div></div>
+    </div>
+    <div class="card"><h3>Metas</h3><div class="row"><label id="ladGoals" style="line-height:1.7"></label></div></div>
+    <div class="sum" id="ladLast"></div>
+    <button class="big" id="ladStart">Iniciar</button>
+  </div>
+  <div id="ladRun">
+    <div class="dots" id="ladDots"></div>
+    <div id="ladClock">0:00</div>
+    <div id="ladMsg"></div>
+    <div id="ladEx" style="margin-bottom:14px"></div>
+    <button class="big" id="ladNext">Round feito</button>
+    <div class="l2"><button class="ghost" id="ladPause">Pausar</button><button class="ghost" id="ladBack">Voltar 1 round</button></div>
+  </div>
+</div></div>
+
 <div id="run">
   <div class="top"><span id="rnd">ROUND 1/5</span><button class="x" id="bExit">✕ Sair</button></div>
   <div class="mid">
@@ -159,6 +200,7 @@ const fmtCfg=(k,v)=>isTime(k)?(k==="prep"?v+"s":fmt(v)):(["pdur","warn"].include
 
 function renderPresets(){
   const box=document.getElementById("presets");box.innerHTML="";
+  const lb=document.createElement("button");lb.className="chip";lb.textContent="🔥 Escada 1 a 10";lb.onclick=ladOpen;box.appendChild(lb);
   const all={...PRESETS};if(custom)all["Meu treino"]=custom;
   Object.entries(all).forEach(([n,p])=>{
     const b=document.createElement("button");b.className="chip";b.textContent=n;
@@ -412,6 +454,61 @@ $("bReset").onclick=()=>{if(useTrack&&player)player.pause();running=false;build(
 $("bSkip").onclick=()=>{if(finished)return;const nx=phases[pi+1];if(nx)setT(nx.start+0.01);else{if(player)player.pause();finish()}tick()};
 $("bExit").onclick=()=>{running=false;finished=true;clearInterval(timer);if(player)player.pause();$("run").style.display="none";$("cfg").style.display="block";try{lock&&lock.release()}catch(e){}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&running){wake();tick()}});
+/* ---------- ESCADA 1 A 10 (por tempo) ----------
+   Round n = n burpees + 2n agachamentos + 3n swings. Cronômetro pelo relógio do celular,
+   então continua certo mesmo se a tela bloquear. */
+const LAD={0:{goal:22,great:18,fire:15,cap:0},1:{goal:27,great:23,fire:19,cap:35}};
+let lv=0,lr=1,lsplit=[],lt0=0,lacc=0,lst="cfg",lint=null,lel=null,lprep=null;
+const lfmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const lT=()=>lacc+(lst==="run"||lst==="prep"?(Date.now()-lt0)/1000:0);
+function lplay(src){if(!src)return;try{if(!lel)lel=new Audio();lel.src=src;lel.play().catch(()=>{})}catch(e){}}
+function ladBest(){try{return JSON.parse(localStorage.getItem("tp_ladder")||"{}")}catch(e){return{}}}
+function ladCfgShow(){const L=LAD[lv],b=ladBest()[lv];
+  document.querySelectorAll("#ladVest button").forEach(x=>x.classList.toggle("on",+x.dataset.v===lv));
+  $("ladGoals").innerHTML=`Meta: abaixo de ${L.goal} min<br>Ótimo: abaixo de ${L.great} min<br>🔥 Abaixo de ${L.fire} min`+(L.cap?`<br>Tempo limite: ${L.cap} min`:"");
+  $("ladLast").innerHTML=b?`Melhor tempo ${lv?"com":"sem"} colete: <b>${lfmt(b)}</b>`:""}
+function ladOpen(){lst="cfg";$("lad").style.display="flex";$("ladCfg").style.display="block";$("ladRun").style.display="none";$("ladTop").textContent="TREINO POR TEMPO";ladCfgShow()}
+function ladDraw(){
+  $("ladDots").innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<lr-1?"d":i===lr-1&&lst!=="done"?"c":""}"></i>`).join("");
+  if(lst==="done")return;
+  $("ladTop").textContent=`ROUND ${lr}/10`;
+  $("ladEx").innerHTML=[[lr,"Burpees"],[lr*2,"Agachamentos"],[lr*3,"Swings"]].map(([n,t])=>`<div class="lx"><b>${n}</b>${t}</div>`).join("");
+  $("ladNext").textContent=lr===10?"Terminei!":"Round feito";
+  $("ladPause").textContent=lst==="pause"?"Continuar":"Pausar";
+  $("ladBack").style.visibility=lr>1?"visible":"hidden"}
+function ladTick(){
+  if(lst==="prep"){const r=10-lT();if(r>0){$("ladClock").textContent=Math.ceil(r);$("ladMsg").textContent="Preparar";return}
+    lt0+=10000;lst="run";vib(VIB.start);ladDraw()}
+  if(lst==="done")return;
+  const t=lT(),L=LAD[lv];
+  if(L.cap&&t>=L.cap*60){ladEnd(true);return}
+  $("ladClock").textContent=lfmt(t);
+  $("ladMsg").textContent=lst==="pause"?"⏸ Pausado":lsplit.length?`Último round em ${lfmt(lsplit[lsplit.length-1]-(lsplit[lsplit.length-2]||0))}`:`Meta: abaixo de ${L.goal} min`}
+function ladBegin(){
+  if(clips){const pcm=new Int16Array(13*SR);[[7,"count"],[8,"count"],[9,"count"],[10,"start"]].forEach(([s,k])=>{const c=clips[k],o=s*SR;for(let i=0;i<c.length&&o+i<pcm.length;i++)pcm[o+i]=c[i]*32000});
+    if(lprep)URL.revokeObjectURL(lprep);lprep=URL.createObjectURL(wavFromInt16(pcm));lplay(lprep)}
+  lr=1;lsplit=[];lacc=0;lt0=Date.now();lst="prep";wake();
+  $("ladCfg").style.display="none";$("ladRun").style.display="flex";$("ladPause").style.display=$("ladBack").style.display="";
+  ladDraw();clearInterval(lint);lint=setInterval(ladTick,100);ladTick()}
+function ladEnd(cap){
+  const t=cap?LAD[lv].cap*60:lT(),L=LAD[lv];lst="done";clearInterval(lint);lplay(clipUrls.end);vib(VIB.end);try{lock&&lock.release()}catch(e){}
+  let m;if(cap)m=`Tempo limite. Você fechou ${lsplit.length} de 10 rounds.`;
+  else{m=t<L.fire*60?"🔥 Absurdo!":t<L.great*60?"Ótimo tempo!":t<L.goal*60?"Meta batida!":"Treino concluído!";
+    const b=ladBest();if(!b[lv]||t<b[lv]){b[lv]=t;m+=" Novo melhor tempo.";try{localStorage.setItem("tp_ladder",JSON.stringify(b))}catch(e){}}}
+  $("ladTop").textContent=cap?"TEMPO ESGOTADO":"FIM DO TREINO";$("ladClock").textContent=lfmt(t);$("ladMsg").textContent=m;
+  $("ladEx").innerHTML='<div class="card" style="margin-top:12px"><h3>Tempo por round</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding:6px 0 10px;font-size:15px">'+lsplit.map((x,i)=>`<div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Round ${i+1}</span><b>${lfmt(x-(lsplit[i-1]||0))}</b></div>`).join("")+"</div></div>";
+  $("ladNext").textContent="De novo";$("ladPause").style.display=$("ladBack").style.display="none";ladDraw()}
+$("ladStart").onclick=ladBegin;
+$("ladNext").onclick=()=>{if(lst==="done"){ladOpen();return}if(lst!=="run")return;
+  const t=lT();if(t-(lsplit[lsplit.length-1]||0)<1.5)return; // ignora toque duplo
+  lsplit.push(t);lr++;if(lsplit.length===10){ladEnd(false);return}
+  lplay(clipUrls.count);vib(80);ladDraw();ladTick()};
+$("ladPause").onclick=()=>{if(lst==="run"){lacc=lT();lst="pause"}else if(lst==="pause"){lt0=Date.now();lst="run";wake()}ladDraw();ladTick()};
+$("ladBack").onclick=()=>{if((lst==="run"||lst==="pause")&&lr>1){lr--;lsplit.pop();ladDraw();ladTick()}};
+$("ladExit").onclick=()=>{if(lst==="run"&&!$("ladExit").dataset.ok){const x=$("ladExit");x.dataset.ok=1;x.textContent="Toque de novo para sair";setTimeout(()=>{delete x.dataset.ok;x.textContent="✕ Sair"},2500);return}
+  lst="cfg";clearInterval(lint);if(lel)lel.pause();$("lad").style.display="none";try{lock&&lock.release()}catch(e){}};
+document.querySelectorAll("#ladVest button").forEach(b=>b.onclick=()=>{lv=+b.dataset.v;ladCfgShow()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(lst==="run"||lst==="prep")){wake();ladTick()}});
 renderCfg();renderClips();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
