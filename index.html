@@ -86,6 +86,8 @@ h1 span{color:var(--red)}
 .lx.u b{min-width:104px}.lx b.t{font-size:32px;line-height:1.6}
 .sm .lx{padding:3px 16px;margin-top:5px;font-size:16px}.sm .lx b{font-size:28px;line-height:1.35;min-width:70px}.sm .lx b.t{font-size:24px;line-height:1.55}
 .plabel{font-size:11.5px;font-weight:600;color:var(--mut);margin:0 0 6px 2px}
+.wi{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;color:var(--txt);font-family:inherit;cursor:pointer}
+.wi b{font-size:16px}.wi span{display:block;color:var(--mut);font-size:12.5px;line-height:1.45;margin-top:3px}
 .dots{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;margin:14px 0 6px}
 .dots i{height:8px;border-radius:4px;background:#2a2a2f}.dots i.d{background:var(--ok)}.dots i.c{background:var(--red)}
 #ladNext{margin-top:auto;padding:24px 16px;font-size:26px}
@@ -100,8 +102,7 @@ h1 span{color:var(--red)}
     <div><h1>Timer <span>BJJ</span> Picos</h1><div class="sub">Rounds com picos de intensidade dentro do round</div></div>
   </header>
 
-  <div class="plabel">Treinos por tempo</div>
-  <div class="presets" id="wods"></div>
+  <button class="big" id="wodOpen" style="font-size:17px;letter-spacing:1px;padding:13px;margin-bottom:14px"></button>
   <div class="plabel">Rounds com picos</div>
   <div class="presets" id="presets"></div>
 
@@ -139,6 +140,12 @@ h1 span{color:var(--red)}
 
 <div id="lad"><div class="in">
   <div class="top"><span id="ladTop">TREINO POR TEMPO</span><button class="x" id="ladExit">✕ Sair</button></div>
+  <div id="ladList" style="display:none">
+    <h2>Treinos por tempo</h2>
+    <div class="sub" style="margin-bottom:12px">Treinos de @_anthony_diaz, cargas convertidas para kg</div>
+    <div class="presets" id="wodF"></div>
+    <div id="wods"></div>
+  </div>
   <div id="ladCfg">
     <div id="ladInfo"></div>
     <div class="sum" id="ladLast"></div>
@@ -150,7 +157,7 @@ h1 span{color:var(--red)}
     <div id="ladMsg"></div>
     <div id="ladEx" style="margin-bottom:14px"></div>
     <button class="big" id="ladNext">Round feito</button>
-    <div class="l2"><button class="ghost" id="ladPause">Pausar</button><button class="ghost" id="ladBack">Voltar 1 round</button></div>
+    <div class="l2"><button class="ghost" id="ladPause">Pausar</button><button class="ghost" id="ladBack">Voltar</button></div>
   </div>
 </div></div>
 
@@ -454,29 +461,145 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&running){
    Cronômetro pelo relógio do celular, então continua certo mesmo se a tela bloquear. */
 const HR="Flexões soltando as mãos",AV="Avanços para trás alternados com halter",WB="Wall balls",DP="Devil press com 1 halter (5 por lado)",C2="Corrida";
 const remo=c=>c.map((n,i)=>[[n+" cal","Remo"],[10+2*i,"Supino no chão com halteres"],[8,"Barra fixa estrita"],[25,"Abdominais"]]);
+const rp=(n,f)=>Array.from({length:n},(_,i)=>f(i)),mf=(v,a,b)=>v?b:a,L2=(goal,great,fire,cap)=>[0,1].map(()=>({goal,great,fire,cap}));
+const HM=["Versão","muda a distância ou as calorias",["Homens","Mulheres"],["homens","mulheres"]],CO=["Colete","homens 9 kg · mulheres 6 kg",["Sem","Com"],["sem colete","com colete"]];
+const HAL=["Halteres","homens 16 a 22 kg · mulheres 9 a 16 kg"],CX=["Caixa","homens 60 cm · mulheres 50 cm"],R400="Remo ou ski 500/400 m · BikeErg 1000/800 m · air bike 32/24 cal",HS="Hang snatches com halter (25 por braço)";
+const BL=[[10,"Agachamentos"],[8,"Hang snatches alternados com halter"],[6,HR],[4,"Hang clean & jerks alternados com halter"],[2,"Burpees sobre o halter"]],SB=[[3,"Sandbag ao ombro"],[6,"Box jumps"],[30,"Double unders"]];
 const WODS=[
- {id:"escada",name:"Escada 1 a 10",desc:"10 rounds subindo, sem descanso programado.",view:"seq",
+ {id:"escada",eq:"Kettlebell",name:"Escada 1 a 10",desc:"10 rounds subindo, sem descanso programado.",view:"seq",
   rounds:()=>Array.from({length:10},(_,i)=>[[i+1,"Burpees"],[2*i+2,"Agachamentos"],[3*i+3,"Swings com kettlebell"]]),
   load:[["Kettlebell","homens 24 a 32 kg · mulheres 16 a 24 kg"]],
   opt:["Colete","homens 9 kg · mulheres 6 kg",["Sem","Com"],["sem colete","com colete"]],
   lv:[{goal:22,great:18,fire:15,cap:0},{goal:27,great:23,fire:19,cap:35}]},
- {id:"halteres",name:"Halteres + 200 m",desc:"5 rounds iguais, corpo inteiro com pouco equipamento.",view:"same",
+ {id:"halteres",eq:"Halteres · corrida",name:"Halteres + 200 m",desc:"5 rounds iguais, corpo inteiro com pouco equipamento.",view:"same",
   rounds:()=>Array.from({length:5},()=>[[10,"Levantamento terra com halteres"],[5,"Down ups com flexão"],[8,"Agachamentos com halteres"],[4,"Down ups com flexão"],[6,"Shoulder to overhead com halteres"],[3,"Down ups com flexão"],["200 m",C2]]),
   load:[["Halteres","homens 16 a 22 kg · mulheres 9 a 16 kg"]],
   notes:[["Down up com flexão","Desça até a prancha alta, faça uma flexão completa, traga os pés para baixo do corpo e fique em pé. Sem salto."],["No lugar dos halteres","Kettlebells, sandbag ou barra, com carga adequada"],["No lugar da corrida","Remo ou ski 250/200 m · BikeErg 500/400 m · air bike 16/12 cal · 100 double unders · 200 single unders"]],
   lv:[{goal:22,great:19,fire:16,cap:30}]},
- {id:"remo",name:"Remo + supino",desc:"5 rounds: o remo desce e o supino sobe.",view:"seq",
+ {id:"remo",eq:"Halteres · remo · barra fixa",name:"Remo + supino",desc:"5 rounds: o remo desce e o supino sobe.",view:"seq",
   rounds:v=>remo(v?[24,20,16,12,8]:[30,25,20,15,10]),
   opt:["Calorias","30 a 10 cal ou 24 a 8 cal",["Homens","Mulheres"],["homens","mulheres"]],
   notes:[["No lugar do remo","Ski ou BikeErg: mesmas calorias<br>Air bike: homens 24-20-16-12-8 · mulheres 18-15-12-9-6<br>Corrida: 400-300-250-200-100 m"],["No lugar da barra fixa","8 com elástico, ou 12 remadas invertidas, na argola ou no TRX"]],
   lv:[{goal:23,great:19,fire:17,cap:30},{goal:23,great:19,fire:17,cap:30}]},
- {id:"devil",name:"Devil press + 200 m",desc:"5 rounds: cada um acrescenta um exercício.",view:"rounds",
-  rounds:()=>[[[10,DP],["200 m",C2]],[[10,DP],[20,WB],["200 m",C2]],[[10,DP],[20,WB],[30,AV],["200 m",C2]],[[10,DP],[20,WB],[30,AV],[40,HR],["200 m",C2]],[[10,DP],[20,WB],[30,AV],[40,HR],[50,"Turkish sit-ups com a wall ball"]]],
-  lv:[{}]}
+ {id:"devil",eq:"Halteres · wall ball · corrida",name:"Devil press + 200 m",desc:"5 rounds: cada um acrescenta um exercício.",view:"rounds",
+  rounds:()=>[[[10,DP],["200 m",C2]],[[10,DP],[20,WB],["200 m",C2]],[[10,DP],[20,WB],[30,AV],["200 m",C2]],[[10,DP],[20,WB],[30,AV],[40,HR],["200 m",C2]],[[10,DP],[20,WB],[30,AV],[40,HR],[50,"Turkish sit-ups com a wall ball"],["200 m",C2]]],
+  load:[HAL],notes:[["No lugar das wall balls","Thruster com a wall ball, thruster landmine, thruster leve com 1 halter ou agachamento sem carga"],["Avanços","Podem ser com a wall ball ou sem carga"],["No lugar da corrida","Remo, ski ou BikeErg 20/15 cal · air bike 16/12 cal · 100 double unders · 200 single unders"]],
+  lv:[{goal:40,great:30,fire:26,cap:0}]},
+ {id:"bikebarra",name:"Bike, barra e caixa",desc:"4 rounds iguais.",eq:"Barra · caixa · BikeErg",view:"same",opt:HM,
+  rounds:v=>rp(4,()=>[[mf(v,"1000 m","800 m"),"BikeErg"],[10,"Hang clean & jerks"],[15,"Box jump overs"],[10,"Toes to bar"]]),
+  load:[["Barra","homens 52 a 61 kg · mulheres 36 a 43 kg"],CX],
+  notes:[["No lugar da bike","Remo ou ski 500/400 m · air bike 32/24 cal · corrida 400 m"],["No lugar do box jump over","15 saltos sobre o banco, 15 step overs ou 15 agachamentos com salto"],["No lugar do toes to bar","10 joelhos aos cotovelos · 15 elevações de joelhos na barra · 10 GHD sit-ups · 15 V-ups · 20 abdominais"]],
+  lv:L2(24,20,17,28)},
+ {id:"cleanghd",name:"Power clean + GHD",desc:"6 rounds: o power clean sobe e o abdominal desce.",eq:"Barra · GHD · corda",view:"seq",
+  rounds:()=>rp(6,i=>[[3*i+3,"Power cleans"],[18-3*i,"GHD sit-ups"],[50,"Double unders"]]),
+  load:[["Barra","homens 61 a 70 kg · mulheres 43 a 48 kg<br>Adaptado: homens 52 kg · mulheres 36 kg"]],
+  notes:[["No lugar do GHD","Toes to bar, V-ups, hollow rocks, abdominal com carga ou o dobro de abdominais comuns"],["No lugar dos double unders","100 single unders · 50 saltos laterais sobre a barra · 75 polichinelos · remo ou ski 250/200 m · BikeErg 500/400 m · air bike 16/12 cal · corrida 200 m"]],
+  lv:[{goal:20,great:17,fire:15,cap:25}]},
+ {id:"snatchstep",name:"Snatch + step-up",desc:"Abre e fecha com 50 snatches. No meio, 10-20-30.",eq:"Halteres · caixa · air bike",view:"rounds",u:"Etapa",opt:HM,
+  rounds:v=>[[[50,HS]],...[10,20,30].map((n,i)=>[[n,"Step-ups na caixa com 1 halter (metade por perna)"],[mf(v,n,[8,16,24][i])+" cal","Air bike"]]),[[50,HS]]],
+  load:[HAL,CX],
+  notes:[["Hang snatches","Divida como quiser, desde que feche 25 por braço em cada bloco de 50"],["No lugar da air bike","Remo, ski ou BikeErg: homens 12-25-38 cal · mulheres 10-20-30 cal<br>Corrida 125-250-375 m · double unders 50-100-150 · single unders 100-200-300"],["Caixa","Também pode ser step-up no banco"]],
+  lv:L2(22,19,16,0)},
+ {id:"cindy",name:"Remo + Cindy",desc:"6 rounds. O remo entra no 1º, no 4º e no 6º, cada vez mais curto.",eq:"Halteres · remo · barra fixa",opt:HM,
+  rounds:v=>rp(6,i=>[...({0:[[mf(v,"500 m","400 m"),"Remo"]],3:[[mf(v,"250 m","200 m"),"Remo"]],5:[[mf(v,"125 m","100 m"),"Remo"]]}[i]||[]),[10,"Levantamento terra com halteres"],[10,"Burpees laterais sobre o halter"],[5,"Barra fixa"],[10,"Flexões"],[15,"Agachamentos"]]),
+  show:v=>[["Em cada um dos 6 rounds",[[10,"Levantamento terra com halteres"],[10,"Burpees laterais sobre o halter"],[5,"Barra fixa"],[10,"Flexões"],[15,"Agachamentos"]]],["Remo antes do round",[[mf(v,"500 m","400 m"),"Round 1"],[mf(v,"250 m","200 m"),"Round 4"],[mf(v,"125 m","100 m"),"Round 6"]]]],
+  load:[HAL],
+  notes:[["No lugar do remo","Ski: mesma distância<br>BikeErg 1000/800 · 500/400 · 250/200 m<br>Air bike 32/24 · 16/12 · 8/6 cal<br>Corrida 400 · 200 · 100 m"],["No lugar da barra fixa","5 com elástico, 5 com salto, 8 remadas invertidas, na argola ou no TRX, ou 8 remadas curvadas com halteres"]],
+  lv:L2(20,17,15,25)},
+ {id:"201510",name:"20-15-10",desc:"3 rounds curtos e rápidos.",eq:"Halteres · caixa · remo",view:"seq",opt:["Calorias do remo","20-15-10 ou 15-11-7",["20-15-10","15-11-7"],["20-15-10 cal","15-11-7 cal"]],
+  rounds:v=>[20,15,10].map((n,i)=>[[mf(v,n,[15,11,7][i])+" cal","Remo"],[n,"Burpee box jump overs"],[n,"Agachamento frontal com 2 halteres"]]),
+  notes:[["Calorias","Mulheres podem fazer 20-15-10 ou 15-11-7"],["No lugar do burpee box jump over","Burpee sobre o remo ou o halter, burpee com salto grupado ou burpee comum"],["No lugar dos halteres","2 kettlebells ou agachamento frontal com barra"],["No lugar do remo","Ski ou BikeErg · corrida 200-150-100 m · 16/12, 12/9 e 8/6 cal"],["Carga","O post não informa"]],
+  lv:L2(15,12,10,20)},
+ {id:"superior",name:"Superiores em 10 rounds",desc:"10 rounds iguais, pouco equipamento.",eq:"Halteres · corrida",view:"same",
+  rounds:()=>rp(10,()=>[[5,"Power cleans com 2 halteres"],[10,"Flexões nos halteres"],[5,"Hang clean & jerks com 2 halteres"],["100 m",C2]]),
+  load:[["Halteres","homens 16 a 22 kg · mulheres 9 a 16 kg<br>Avançado: homens 27 kg · mulheres 18 kg"]],
+  notes:[["No lugar da corrida","Remo, ski ou BikeErg 10/7 cal · air bike 8/6 cal"],["No lugar dos halteres","Barra: homens 43 a 61 kg · mulheres 25 a 43 kg"]],
+  lv:[{goal:25,great:20,fire:16,cap:30}]},
+ {id:"suck",name:"27-21-15-9 ida e volta",desc:"Desce até o clean & jerk e volta, com 400 m no começo, no meio e no fim.",eq:"Halteres · corrida",view:"rounds",u:"Etapa",
+  rounds:()=>[[["400 m",C2],[27,"Goblet squats com halter"],[21,"Levantamento terra com halteres"],[15,"Burpees"],[9,"Devil clean & jerks"]],[["400 m",C2],[9,"Devil clean & jerks"],[15,"Burpees"],[21,"Levantamento terra com halteres"],[27,"Goblet squats com halter"],["400 m",C2]]],
+  load:[HAL],notes:[["No lugar da corrida",R400]],
+  lv:[{goal:21,great:18,fire:15,cap:25}]},
+ {id:"remosup",name:"Remo, supino e flexão",desc:"3 etapas que vão encurtando.",eq:"Halteres · remo",view:"rounds",u:"Etapa",opt:HM,
+  rounds:v=>[["750 m","600 m",35],["500 m","400 m",25],["250 m","200 m",15]].map(([a,b,n])=>[[mf(v,a,b),"Remo"],[n,"Supino com halteres"],[mf(v,a,b),"Remo"],[n,HR]]),
+  load:[HAL],
+  notes:[["No lugar do remo","Ski: mesma distância<br>BikeErg 1500/1200 · 1000/800 · 500/400 m<br>Air bike 48/36 · 32/24 · 16/12 cal<br>Corrida 600 · 400 · 200 m"]],
+  lv:L2(30,25,21,0)},
+ {id:"winning",name:"Barra + double unders",desc:"3 etapas: muda só o exercício da barra.",eq:"Barra · corda · corrida",view:"rounds",u:"Etapa",
+  rounds:()=>["Clean & jerks","Levantamento terra","Hang squat cleans"].map(x=>[["400 m",C2],[30,x],[100,"Double unders"]]),
+  load:[["Barra","homens 52 a 61 kg · mulheres 36 a 43 kg"]],
+  notes:[["Sem barra","2 halteres ou 2 kettlebells"],["No lugar da corrida",R400],["No lugar dos double unders","200 single unders ou 100 mountain climbers"]],
+  lv:[{goal:25,great:20,fire:17,cap:30}]},
+ {id:"blocos",name:"Blocos 5-4-3-2-1",desc:"15 rounds divididos em blocos de 5, 4, 3, 2 e 1. Corra 400 m ao fim de cada bloco.",eq:"Halteres · corrida",
+  rounds:()=>rp(15,i=>[...BL,...([4,8,11,13,14].includes(i)?[["400 m",C2]]:[])]),
+  show:()=>[["Em cada um dos 15 rounds",BL],["Corrida de 400 m",[["400 m","Depois dos rounds 5, 9, 12, 14 e 15"]]]],
+  load:[HAL],notes:[["No lugar da corrida",R400]],
+  lv:[{goal:45,great:35,fire:30,cap:0}]},
+ {id:"sandbag",name:"Sandbag + bike",desc:"3 blocos de 5 rounds, com bike entre os blocos.",eq:"Sandbag · caixa · corda · BikeErg",opt:HM,
+  rounds:v=>rp(15,i=>[...SB,...(i===4||i===9?[[mf(v,"1000 m","800 m"),"BikeErg"]]:[])]),
+  show:v=>[["Em cada um dos 15 rounds",SB],["BikeErg",[[mf(v,"1000 m","800 m"),"Depois dos rounds 5 e 10"]]]],
+  load:[["Sandbag","homens 45 a 68 kg · mulheres 27 a 45 kg"],CX],
+  notes:[["No lugar do sandbag","Power clean com barra: homens 61 a 84 kg · mulheres 43 a 57 kg"],["No lugar do box jump","Agachamento com salto ou step-up"],["No lugar dos double unders","60 single unders ou 30 mountain climbers"],["No lugar da bike","Remo ou ski 500/400 m · air bike 32/24 cal · corrida 400 m"]],
+  lv:L2(32,27,22,0)},
+ {id:"kbflow",name:"Kettlebell flow",desc:"6 rounds iguais, só com um kettlebell.",eq:"Kettlebell · corrida",view:"same",
+  rounds:()=>rp(6,()=>[["200 m",C2],[12,"Swings russos"],[10,"Goblet squats"],[8,"Burpees"],[10,"Avanços goblet (5 por perna)"],[12,"Swings americanos"]]),
+  load:[["Kettlebell","homens 16 a 24 kg · mulheres 9 a 16 kg<br>Avançado: homens 32 kg · mulheres 24 kg"]],
+  notes:[["No lugar da corrida","Remo ou ski 250/200 m · BikeErg 500/400 m · air bike 16/12 cal"]],
+  lv:[{goal:30,great:27,fire:23,cap:0}]},
+ {id:"fullbody",name:"Corpo inteiro 10 a 5",desc:"6 rounds: cleans descem de 10 a 5, flexões e corrida ficam iguais.",eq:"Halteres · corrida",view:"seq",
+  rounds:()=>rp(6,i=>[[10-i,"Down up clean & jerks com halteres"],[10,"Flexões nos halteres"],[10-i,"Hang squat cleans com halteres"],["100 m",C2]]),
+  load:[HAL],
+  notes:[["No lugar da corrida","Remo ou ski 125/100 m · BikeErg 250/200 m · air bike 8/6 cal · 50 double unders"]],
+  lv:[{goal:30,great:23,fire:17,cap:0}]},
+ {id:"misto2",name:"2 rounds pesados",desc:"2 rounds longos. Dá para somar mais um se quiser alongar.",eq:"Caixa · remo · barra fixa · sandbag",view:"same",opt:CO,
+  rounds:()=>rp(2,()=>[["400 m",C2],[20,"Box jump overs"],["750 m","Remo (mulheres 600 m)"],[15,"Barra fixa"],["100 m","Carregada com sandbag abraçado"]]),
+  load:[["Sandbag","homens 45 kg · mulheres 27 kg"],CX],
+  notes:[["No lugar da barra fixa","Com salto, com elástico ou remada na argola, invertida ou no TRX"],["No lugar do box jump over","Step over ou agachamento com salto"],["No lugar do sandbag","Carregada frontal com 2 halteres, 2 kettlebells ou barra"],["No lugar da corrida",R400],["No lugar do remo","Ski 750/600 m · BikeErg 1500/1200 m · air bike 48/36 cal · corrida 600 m"]],
+  lv:[{goal:30,great:22,fire:18,cap:0},{goal:35,great:26,fire:22,cap:0}]},
+ {id:"pull",name:"Dia de puxar",desc:"3 rounds iguais, com bike entre os exercícios.",eq:"Barra · barra fixa · air bike",view:"same",opt:HM,
+  rounds:v=>{const b=[mf(v,"8 cal","6 cal"),"Air bike"];return rp(3,()=>[[9,"Barra fixa"],b,[15,"Hang power cleans"],b,[21,"Levantamento terra"],b])},
+  load:[["Barra","homens 52 a 61 kg · mulheres 36 a 43 kg"]],
+  notes:[["No lugar da barra fixa","Com elástico ou com salto"],["No lugar da air bike","Remo, ski ou BikeErg 10/7 cal · corrida 100 m"]],
+  lv:L2(22,18,15,0)},
+ {id:"21159",name:"21-15-9 e 9-15-21",desc:"6 rounds: desce com snatch e caixa, sobe com clean & jerk e burpee.",eq:"Halteres · caixa",
+  rounds:()=>[...[21,15,9].map(n=>[[n,"Hang snatches com 2 halteres"],[n,"Box jump overs"]]),...[9,15,21].map(n=>[[n,"Hang clean & jerks com 2 halteres"],[n,"Burpees"]])],
+  show:()=>[["Rounds 1 a 3",[["21-15-9","Hang snatches com 2 halteres"],["21-15-9","Box jump overs"]]],["Rounds 4 a 6",[["9-15-21","Hang clean & jerks com 2 halteres"],["9-15-21","Burpees"]]]],
+  load:[HAL,CX],
+  notes:[["No lugar dos halteres","Hang power snatch e hang clean & jerk com barra: homens 43 a 52 kg · mulheres 30 a 36 kg"],["No lugar do box jump over","Step-up, salto grupado ou salto no banco"]],
+  lv:[{goal:25,great:18,fire:16,cap:0}]},
+ {id:"milmetros",name:"1000 m ida e volta",desc:"7 etapas, uma por estação, no estilo Hyrox.",eq:"Kettlebell · remo · wall ball",view:"rounds",u:"Etapa",
+  rounds:()=>[["1000 m","Remo"],["1000 m",C2],["100 m","Farmer's carry"],[50,WB],["100 m","Farmer's carry"],["1000 m",C2],["1000 m","Remo"]].map(x=>[x]),
+  load:[["Kettlebells","homens 24 a 32 kg · mulheres 16 a 24 kg"],["Wall ball","homens 9 kg · mulheres 6 kg"]],
+  notes:[["No lugar dos kettlebells","Halteres"],["No lugar das wall balls","Thruster com 1 halter ou thruster landmine"],["No lugar do remo","Ski 1000/800 m · BikeErg 2000/1600 m · air bike 64/48 cal"],["No lugar da corrida","Remo ou ski 1250/1000 m · BikeErg 2500/2000 m · air bike 80/60 cal"]],
+  lv:[{goal:35,great:26,fire:24,cap:0}]},
+ {id:"burpeeplate",name:"Burpee + anilha",desc:"6 rounds subindo de 9 a 24.",eq:"Anilha · corrida",view:"seq",opt:CO,
+  rounds:()=>rp(6,i=>[[9+3*i,"Burpees"],["100 m",C2],[9+3*i,"Anilha do chão acima da cabeça"],["100 m",C2]]),
+  load:[["Anilha","homens 11 a 20 kg · mulheres 5 a 15 kg"]],
+  notes:[["No lugar da corrida","Remo, ski ou BikeErg 10/7 cal · air bike 8/6 cal"],["Para reduzir a intensidade","Troque os burpees por down ups"]],
+  lv:[{goal:29,great:24,fire:20,cap:0},{goal:33,great:27,fire:23,cap:0}]},
+ {id:"squat10",name:"Squat clean + frontal",desc:"10 rounds de 1 a 10: ímpares com squat clean, pares com agachamento frontal.",eq:"Barra · BikeErg",opt:HM,
+  rounds:v=>rp(10,i=>[[i+1,i%2?"Agachamentos frontais":"Squat cleans"],[mf(v,"10 cal","7 cal"),"BikeErg"]]),
+  show:v=>[["10 rounds",[["1-3-5-7-9","Squat cleans (rounds ímpares)"],["2-4-6-8-10","Agachamentos frontais (rounds pares)"],[mf(v,"10 cal","7 cal"),"BikeErg em todo round"]]]],
+  load:[["Barra","homens 61 a 84 kg · mulheres 43 a 57 kg"]],
+  notes:[["Agachamento frontal","Mais difícil: tire a barra do chão. Se preferir, use o rack."],["Sem barra","2 halteres ou 2 kettlebells"],["No lugar da bike","Remo ou ski, mesmas calorias · air bike 8/6 cal · corrida 100 m · 50 double unders · 100 single unders"]],
+  lv:L2(28,23,19,0)},
+ {id:"vaievolta",name:"Vai e volta com corda",desc:"2 etapas: faz a sequência e volta por ela.",eq:"Halteres · corda · air bike",view:"rounds",u:"Etapa",opt:HM,
+  rounds:v=>{const d=[100,"Double unders"],b=[mf(v,"30 cal","24 cal"),"Air bike"],h=[30,HR],o=[20,"Shoulder to overhead com halteres"];return[[d,b,h,o,d],[o,h,b,d]]},
+  load:[HAL],
+  notes:[["No lugar dos halteres","Barra: homens 52 a 61 kg · mulheres 36 a 43 kg"],["No lugar dos double unders","200 single unders"],["No lugar da air bike","Remo ou ski 500/400 m · BikeErg 1000/800 m · corrida 400 m"]],
+  lv:L2(20,14,12,0)}
 ];
 let W=WODS[0],LR=W.rounds(0);
 const lkey=()=>W.id==="escada"?String(lv):W.id+"-"+lv; // "0" e "1" mantêm os tempos já salvos da escada
-WODS.forEach(w=>{const b=document.createElement("button");b.className="chip";b.textContent="🔥 "+w.name;b.onclick=()=>{W=w;lv=0;ladOpen()};document.getElementById("wods").appendChild(b)});
+let wf="Todos";
+function wodList(){lst="list";$("lad").style.display="flex";$("ladList").style.display="block";$("ladCfg").style.display=$("ladRun").style.display="none";$("ladTop").textContent="TEAM PAUNKSNIS";
+  const F=$("wodF"),B=$("wods"),bt=ladBest();F.innerHTML=B.innerHTML="";
+  ["Todos","Halteres","Kettlebell","Barra","Sem máquina"].forEach(f=>{const b=document.createElement("button");b.className="chip"+(f===wf?" on":"");b.textContent=f;b.onclick=()=>{wf=f;wodList()};F.appendChild(b)});
+  WODS.filter(w=>{const q=w.eq.split(" · ");return wf==="Todos"||(wf==="Sem máquina"?!/BikeErg|air bike|remo|GHD/i.test(w.eq):q.includes(wf))}).forEach(w=>{
+    const g=w.lv[0].goal,t=w.lv.map((_,i)=>bt[w.id==="escada"?String(i):w.id+"-"+i]).filter(Boolean);
+    const b=document.createElement("button");b.className="wi";b.innerHTML=`<b>${w.name}</b><span>${w.eq}<br>Meta: abaixo de ${g} min${t.length?` · seu melhor: ${lfmt(Math.min(...t))}`:""}</span>`;
+    b.onclick=()=>{W=w;lv=0;ladOpen()};B.appendChild(b)});
+}
+$("wodOpen").textContent=`🔥 ${WODS.length} treinos por tempo`;$("wodOpen").onclick=()=>{wodList();$("lad").scrollTop=0};
 let lv=0,lr=1,lsplit=[],lt0=0,lacc=0,lst="cfg",lint=null,lel=null,lprep=null;
 const lfmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const lT=()=>lacc+(lst==="run"||lst==="prep"?(Date.now()-lt0)/1000:0);
@@ -485,10 +608,11 @@ function ladBest(){try{return JSON.parse(localStorage.getItem("tp_ladder")||"{}"
 const lrow=(t,sub,r)=>`<div class="row"><label>${t}${sub?`<small>${sub}</small>`:""}</label>${r||""}</div>`;
 const lcard=(t,h)=>`<div class="card"><h3>${t}</h3>${h}</div>`;
 function ladCfgShow(){const L=W.lv[lv],b=ladBest()[lkey()];LR=W.rounds(lv);let h=`<h2>${W.name}</h2><div class="sub" style="font-size:14px;line-height:1.5;margin-bottom:14px">${W.desc} Termine no menor tempo possível.</div>`;
-  if(W.view==="seq")h+=lcard(`${LR.length} rounds`,LR[0].map(([,t],j)=>{const q=LR.map(r=>r[j][0]),n=q.map(x=>parseInt(x)),cal=/cal/.test(q[0])?" cal":"";
-    return lrow(t,n.every(x=>x===n[0])?n[0]+" por round":n.join("-")+cal,`<b style="white-space:nowrap">${n.reduce((x,y)=>x+y)}${cal} no total</b>`)}).join(""));
+  if(W.show)h+=W.show(lv).map(([t,r])=>lcard(t,r.map(([n,x])=>lrow(x,"",`<b style="white-space:nowrap">${n}</b>`)).join(""))).join("");
+  else if(W.view==="seq")h+=lcard(`${LR.length} rounds`,LR[0].map(([,t],j)=>{const q=LR.map(r=>r[j][0]),n=q.map(x=>parseInt(x)),cal=typeof q[0]==="string"?q[0].replace(/^\d+/,""):"";
+    return lrow(t,n.every(x=>x===n[0])?n[0]+cal+" por round":n.join("-")+cal,`<b style="white-space:nowrap">${n.reduce((x,y)=>x+y)}${cal} no total</b>`)}).join(""));
   else if(W.view==="same")h+=lcard(`Em cada um dos ${LR.length} rounds`,LR[0].map(([n,t])=>lrow(t,"",`<b style="white-space:nowrap">${n}</b>`)).join(""));
-  else h+=LR.map((r,i)=>lcard("Round "+(i+1),r.map(([n,t])=>lrow(t,"",`<b style="white-space:nowrap">${n}</b>`)).join(""))).join("");
+  else h+=LR.map((r,i)=>lcard((W.u||"Round")+" "+(i+1),r.map(([n,t])=>lrow(t,"",`<b style="white-space:nowrap">${n}</b>`)).join(""))).join("");
   let c=(W.load||[]).map(x=>lrow(...x)).join("");
   if(W.opt)c+=lrow(W.opt[0],W.opt[1],`<div class="seg" id="ladOpt">${W.opt[2].map((x,i)=>`<button data-v="${i}" class="${i===lv?"on":""}">${x}</button>`).join("")}</div>`);
   if(c)h+=lcard(W.load?"Carga":"Versão",c);
@@ -497,14 +621,14 @@ function ladCfgShow(){const L=W.lv[lv],b=ladBest()[lkey()];LR=W.rounds(lv);let h
   $("ladInfo").innerHTML=h;
   document.querySelectorAll("#ladOpt button").forEach(x=>x.onclick=()=>{lv=+x.dataset.v;ladCfgShow()});
   $("ladLast").innerHTML=b?`Melhor tempo${W.opt?" "+W.opt[3][lv]:""}: <b>${lfmt(b)}</b>`:""}
-function ladOpen(){lst="cfg";$("lad").style.display="flex";$("ladCfg").style.display="block";$("ladRun").style.display="none";$("ladTop").textContent="TREINO POR TEMPO";ladCfgShow();$("lad").scrollTop=0}
+function ladOpen(){lst="cfg";$("lad").style.display="flex";$("ladList").style.display="none";$("ladCfg").style.display="block";$("ladRun").style.display="none";$("ladTop").textContent="TREINO POR TEMPO";ladCfgShow();$("lad").scrollTop=0}
 function ladDraw(){
   $("ladDots").innerHTML=LR.map((_,i)=>`<i class="${i<lr-1?"d":i===lr-1&&lst!=="done"?"c":""}"></i>`).join("");
   if(lst==="done")return;
-  $("ladTop").textContent=`ROUND ${lr}/${LR.length}`;
+  $("ladTop").textContent=`${(W.u||"Round").toUpperCase()} ${lr}/${LR.length}`;
   const ex=LR[lr-1],u=ex.some(x=>typeof x[0]==="string");$("ladEx").className=ex.length>3?"sm":"";
   $("ladEx").innerHTML=ex.map(([n,t])=>`<div class="lx${u?" u":""}"><b class="${typeof n==="string"?"t":""}">${n}</b>${t}</div>`).join("");
-  $("ladNext").textContent=lr===LR.length?"Terminei!":"Round feito";
+  $("ladNext").textContent=lr===LR.length?"Terminei!":W.u?"Etapa feita":"Round feito";
   $("ladPause").textContent=lst==="pause"?"Continuar":"Pausar";
   $("ladBack").style.visibility=lr>1?"visible":"hidden"}
 function ladTick(){
@@ -514,7 +638,7 @@ function ladTick(){
   const t=lT(),L=W.lv[lv];
   if(L.cap&&t>=L.cap*60){ladEnd(true);return}
   $("ladClock").textContent=lfmt(t);
-  $("ladMsg").textContent=lst==="pause"?"⏸ Pausado":lsplit.length?`Último round em ${lfmt(lsplit[lsplit.length-1]-(lsplit[lsplit.length-2]||0))}`:L.goal?`Meta: abaixo de ${L.goal} min`:"Vamos!"}
+  $("ladMsg").textContent=lst==="pause"?"⏸ Pausado":lsplit.length?`${W.u?"Última etapa":"Último round"} em ${lfmt(lsplit[lsplit.length-1]-(lsplit[lsplit.length-2]||0))}`:L.goal?`Meta: abaixo de ${L.goal} min`:"Vamos!"}
 function ladBegin(){
   if(clips){const pcm=new Int16Array(13*SR);[[7,"count"],[8,"count"],[9,"count"],[10,"start"]].forEach(([s,k])=>{const c=clips[k],o=s*SR;for(let i=0;i<c.length&&o+i<pcm.length;i++)pcm[o+i]=c[i]*32000});
     if(lprep)URL.revokeObjectURL(lprep);lprep=URL.createObjectURL(wavFromInt16(pcm));lplay(lprep)}
@@ -523,11 +647,11 @@ function ladBegin(){
   ladDraw();clearInterval(lint);lint=setInterval(ladTick,100);ladTick()}
 function ladEnd(cap){
   const t=cap?W.lv[lv].cap*60:lT(),L=W.lv[lv];lst="done";clearInterval(lint);lplay(clipUrls.end);vib(VIB.end);try{lock&&lock.release()}catch(e){}
-  let m;if(cap)m=`Tempo limite. Você fechou ${lsplit.length} de ${LR.length} rounds.`;
+  let m;if(cap)m=`Tempo limite. Você fechou ${lsplit.length} de ${LR.length} ${W.u?"etapas":"rounds"}.`;
   else{m=t<L.fire*60?"🔥 Absurdo!":t<L.great*60?"Ótimo tempo!":t<L.goal*60?"Meta batida!":"Treino concluído!";
     const b=ladBest();if(!b[lkey()]||t<b[lkey()]){b[lkey()]=t;m+=" Novo melhor tempo.";try{localStorage.setItem("tp_ladder",JSON.stringify(b))}catch(e){}}}
   $("ladTop").textContent=cap?"TEMPO ESGOTADO":"FIM DO TREINO";$("ladClock").textContent=lfmt(t);$("ladMsg").textContent=m;
-  $("ladEx").className="";$("ladEx").innerHTML='<div class="card" style="margin-top:12px"><h3>Tempo por round</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding:6px 0 10px;font-size:15px">'+lsplit.map((x,i)=>`<div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Round ${i+1}</span><b>${lfmt(x-(lsplit[i-1]||0))}</b></div>`).join("")+"</div></div>";
+  $("ladEx").className="";$("ladEx").innerHTML='<div class="card" style="margin-top:12px"><h3>Tempo por '+(W.u?"etapa":"round")+'</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding:6px 0 10px;font-size:15px">'+lsplit.map((x,i)=>`<div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">${W.u||"Round"} ${i+1}</span><b>${lfmt(x-(lsplit[i-1]||0))}</b></div>`).join("")+"</div></div>";
   $("ladNext").textContent="De novo";$("ladPause").style.display=$("ladBack").style.display="none";ladDraw()}
 $("ladStart").onclick=ladBegin;
 $("ladNext").onclick=()=>{if(lst==="done"){ladOpen();return}if(lst!=="run")return;
@@ -537,7 +661,7 @@ $("ladNext").onclick=()=>{if(lst==="done"){ladOpen();return}if(lst!=="run")retur
 $("ladPause").onclick=()=>{if(lst==="run"){lacc=lT();lst="pause"}else if(lst==="pause"){lt0=Date.now();lst="run";wake()}ladDraw();ladTick()};
 $("ladBack").onclick=()=>{if((lst==="run"||lst==="pause")&&lr>1){lr--;lsplit.pop();ladDraw();ladTick()}};
 $("ladExit").onclick=()=>{if(lst==="run"&&!$("ladExit").dataset.ok){const x=$("ladExit");x.dataset.ok=1;x.textContent="Toque de novo para sair";setTimeout(()=>{delete x.dataset.ok;x.textContent="✕ Sair"},2500);return}
-  lst="cfg";clearInterval(lint);if(lel)lel.pause();$("lad").style.display="none";try{lock&&lock.release()}catch(e){}};
+  const cl=lst==="list";clearInterval(lint);if(lel)lel.pause();if(cl){lst="cfg";$("lad").style.display="none"}else wodList();try{lock&&lock.release()}catch(e){}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(lst==="run"||lst==="prep")){wake();ladTick()}});
 renderCfg();renderClips();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
