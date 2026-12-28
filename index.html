@@ -74,6 +74,11 @@ h1 span{color:var(--red)}
 #run.peak .ctrls #bPlay{background:#000;color:#fff}
 .x{background:none;border:0;color:inherit;font-size:15px;font-weight:600;opacity:.8;cursor:pointer;padding:6px}
 .tests{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 12px}.tests button{border:1px solid var(--line);background:#222227;color:var(--txt);border-radius:10px;padding:11px;font-weight:600;font-size:13px;cursor:pointer}.tests button:active{background:var(--red2)}
+/* IMAGEM PARA O STORY */
+#story{display:none;position:fixed;inset:0;z-index:9;background:#0b0b0c;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+#stBox{flex:1;min-height:0;margin:10px 0;border-radius:14px;background:linear-gradient(160deg,#6d7f8c,#39434b 45%,#7a6a5c);display:flex;align-items:center;justify-content:center;padding:14px}
+#stBox img{max-width:100%;max-height:100%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#runImg{display:none}#run.done #runImg{display:block}
 /* ESCADA */
 #lad{display:none;position:fixed;inset:0;z-index:5;background:var(--bg);flex-direction:column;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
 #lad .in{width:100%;max-width:520px;margin:0 auto;flex:1;display:flex;flex-direction:column}
@@ -157,9 +162,18 @@ h1 span{color:var(--red)}
     <div id="ladMsg"></div>
     <div id="ladEx" style="margin-bottom:14px"></div>
     <button class="big" id="ladNext">Round feito</button>
+    <button class="ghost" id="ladImg" style="display:none">📸 Imagem para o story</button>
     <div class="l2"><button class="ghost" id="ladPause">Pausar</button><button class="ghost" id="ladBack">Voltar</button></div>
   </div>
 </div></div>
+
+<div id="story">
+  <div class="top"><span>IMAGEM PARA O STORY</span><button class="x" id="stX">✕ Fechar</button></div>
+  <div id="stBox"><img id="stImg" alt="Imagem do treino com fundo transparente"></div>
+  <div class="sub" id="stMsg" style="text-align:center;min-height:18px">Fundo transparente. A cor atrás é só para você enxergar.</div>
+  <button class="big" id="stCopy" style="margin-top:10px">Copiar imagem</button>
+  <button class="ghost" id="stSave">Salvar ou compartilhar</button>
+</div>
 
 <div id="run">
   <div class="top"><span id="rnd">ROUND 1/5</span><button class="x" id="bExit">✕ Sair</button></div>
@@ -175,6 +189,7 @@ h1 span{color:var(--red)}
     <button id="bPlay">Pausar</button>
     <button id="bSkip">Pular ⏭</button>
   </div>
+  <button class="ghost" id="runImg">📸 Imagem para o story</button>
 </div>
 
 <script>
@@ -482,7 +497,7 @@ const WODS=[
   opt:["Calorias","30 a 10 cal ou 24 a 8 cal",["Homens","Mulheres"],["homens","mulheres"]],
   notes:[["No lugar do remo","Ski ou BikeErg: mesmas calorias<br>Air bike: homens 24-20-16-12-8 · mulheres 18-15-12-9-6<br>Corrida: 400-300-250-200-100 m"],["No lugar da barra fixa","8 com elástico, ou 12 remadas invertidas, na argola ou no TRX"]],
   lv:[{goal:23,great:19,fire:17,cap:30},{goal:23,great:19,fire:17,cap:30}]},
- {id:"devil",eq:"Halteres · wall ball · corrida",name:"Devil press + 200 m",desc:"5 rounds: cada um acrescenta um exercício.",view:"rounds",
+ {id:"devil",img:[["5 rounds, somando exercícios",[[10,"Devil press com 1 halter (todos os rounds)"],[20,"Wall balls (do round 2 ao 5)"],[30,"Avanços para trás com halter (do 3 ao 5)"],[40,"Flexões soltando as mãos (4 e 5)"],[50,"Turkish sit-ups com a wall ball (só no 5)"],["200 m","Corrida no fim de cada round"]]]],eq:"Halteres · wall ball · corrida",name:"Devil press + 200 m",desc:"5 rounds: cada um acrescenta um exercício.",view:"rounds",
   rounds:()=>[[[10,DP],["200 m",C2]],[[10,DP],[20,WB],["200 m",C2]],[[10,DP],[20,WB],[30,AV],["200 m",C2]],[[10,DP],[20,WB],[30,AV],[40,HR],["200 m",C2]],[[10,DP],[20,WB],[30,AV],[40,HR],[50,"Turkish sit-ups com a wall ball"],["200 m",C2]]],
   load:[HAL],notes:[["No lugar das wall balls","Thruster com a wall ball, thruster landmine, thruster leve com 1 halter ou agachamento sem carga"],["Avanços","Podem ser com a wall ball ou sem carga"],["No lugar da corrida","Remo, ski ou BikeErg 20/15 cal · air bike 16/12 cal · 100 double unders · 200 single unders"]],
   lv:[{goal:40,great:30,fire:26,cap:0}]},
@@ -593,7 +608,7 @@ const WODS=[
   load:[["Halteres","homens 18 a 22 kg · mulheres 9 a 18 kg"]],
   notes:[["No lugar dos halteres","Supino com barra: homens 43 a 57 kg · mulheres 25 a 43 kg"],["No lugar do remo","Ski ou BikeErg 10/7 cal · air bike 8/6 cal · corrida 100 m"],["No lugar do GHD","Toes to bar, V-up, elevação de pernas com carga ou abdominal com carga"],["No lugar da barra fixa","Com salto, com elástico ou remada invertida, no TRX ou na argola"]],
   lv:[0,1].map(()=>({txt:"Iniciante: 4 a 5 rounds<br>Intermediário: 5 a 7 rounds<br>Avançado: 7 a 9 rounds",short:"4 a 9 rounds",rd:[[7,"Nível avançado!"],[5,"Nível intermediário!"],[4,"Nível iniciante."]]}))},
- {id:"amrapdupla",m:"amrap",min:20,name:"AMRAP sozinho ou em dupla",desc:"Um round de trabalho, um de descanso.",eq:"Halteres",view:"same",
+ {id:"amrapdupla",it:["AMRAP 1 para 1","AMRAP em dupla"],m:"amrap",min:20,name:"AMRAP sozinho ou em dupla",desc:"Um round de trabalho, um de descanso.",eq:"Halteres",view:"same",
   opt:["Formato","sozinho: descansa o tempo que levou no round",["Sozinho","Dupla"],["sozinho","em dupla"]],
   rounds:()=>[[[10,HR],[8,"Power cleans com 2 halteres"],[6,"Push jerks com 2 halteres"],[4,"Burpees"]]],
   load:[["Halteres","homens 16 a 22 kg · mulheres 9 a 16 kg<br>Avançado: homens 27 kg · mulheres 18 kg"]],
@@ -653,6 +668,64 @@ function ladCfgShow(){const L=W.lv[lv],b=ladBest()[lkey()];LR=W.rounds(lv);let h
   if(W.m){$("ladLast").innerHTML=b?(W.m==="amrap"?`Seu melhor${W.opt?" "+W.opt[3][lv]:""}: <b>${b} ${b>1?"rounds":"round"}</b>`:`Melhor média por round: <b>${lfmt(b)}</b>`):"";return}
   $("ladLast").innerHTML=b?`Melhor tempo${W.opt?" "+W.opt[3][lv]:""}: <b>${lfmt(b)}</b>`:""}
 function ladOpen(){lst="cfg";$("lad").style.display="flex";$("ladList").style.display="none";$("ladCfg").style.display="block";$("ladRun").style.display="none";$("ladTop").textContent=W.m==="amrap"?"AMRAP":W.m?"INTERVALO FIXO":"TREINO POR TEMPO";ladCfgShow();$("lad").scrollTop=0}
+/* ---------- IMAGEM PARA O STORY ----------
+   PNG transparente de 1080 px de largura, cortado na altura do conteúdo. Texto com sombra para ler em cima de qualquer foto. */
+let lres=null,stBlob=null,stUrl=null;
+function stLad(){ // [selo, título, blocos [[cabeçalho,[[n,texto]]]], resultado]
+  const vest=W.opt&&W.opt[0]==="Colete"&&lv?" · com colete":"",duo="";
+  const tag=(W.m==="amrap"?`AMRAP ${W.min} min`:W.m?`${W.n} rounds · 1 a cada ${lfmt(W.every)}`:"Por tempo")+vest+duo;let B;
+  if(W.adj)B=[];
+  else if(W.img)B=W.img;
+  else if(W.show)B=W.show(lv);
+  else if(W.view==="seq")B=[[LR.length+" rounds",LR[0].map(([,t],j)=>{const q=LR.map(r=>r[j][0]);return[q.every(x=>x===q[0])?q[0]:q.map(x=>parseInt(x)).join("-")+(typeof q[0]==="string"?q[0].replace(/^\d+/,""):""),t]})]];
+  else if(W.view==="same")B=[[W.m?"":LR.length+" rounds",LR[0]]];
+  else if(LR.every(r=>r.length===1))B=[["",LR.map(r=>r[0])]];
+  else B=LR.map((r,i)=>[W.u?"":"Round "+(i+1),r]);
+  return[tag,W.it?W.it[lv]:W.name,B,lres]}
+function stRun(){const n=Object.keys(PRESETS).find(k=>JSON.stringify(PRESETS[k])===JSON.stringify(cfg));
+  const L=[[cfg.rounds,cfg.rounds>1?"rounds de "+fmt(cfg.work):"round de "+fmt(cfg.work)]];
+  if(cfg.pmax>0)L.push([cfg.pmin===cfg.pmax?cfg.pmax:cfg.pmin+" a "+cfg.pmax,`picos de ${cfg.pdur}s em cada round`]);
+  if(cfg.rounds>1&&cfg.rest)L.push([fmt(cfg.rest),"de descanso"]);
+  return["Jiu-jitsu",n&&n!=="Exemplo 3' + picos"?n:cfg.pmax>0?"Rounds com picos":"Rounds",[["",L]],["Tempo de luta",fmt(cfg.rounds*cfg.work)]]}
+async function stDraw([tag,title,B,res]){
+  try{await Promise.all(['700 90px Oswald','500 40px Oswald','600 40px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
+  const X=1080,M=48,IW=X-2*M,OS='Oswald, "Arial Narrow", Impact, sans-serif',IN='Inter, -apple-system, Arial, sans-serif';
+  const c=document.createElement("canvas"),g=c.getContext("2d");
+  const wrap=(t,w)=>{const o=[];let l="";String(t).split(" ").forEach(p=>{const n=l?l+" "+p:p;if(l&&g.measureText(n).width>w){o.push(l);l=p}else l=n});o.push(l);return o};
+  const txt=(t,x,y,f,col,sz)=>{g.font=f;g.lineJoin="round";g.shadowColor="rgba(0,0,0,.7)";g.shadowBlur=sz*.28;g.shadowOffsetY=sz*.04;g.strokeStyle="rgba(0,0,0,.55)";g.lineWidth=Math.max(3,sz*.09);g.strokeText(t,x,y);
+    g.shadowColor="transparent";g.fillStyle=col;g.fillText(t,x,y)};
+  const pill=(t,x,y,sz)=>{g.font=`500 ${sz}px ${OS}`;const w=g.measureText(t).width,p=sz*.42,top=y-sz*1.02,h=sz*1.36,r=sz*.24;g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=sz*.3;g.shadowOffsetY=2;g.fillStyle="#d0112b";
+    g.beginPath();g.moveTo(x+r,top);g.arcTo(x+w+2*p,top,x+w+2*p,top+h,r);g.arcTo(x+w+2*p,top+h,x,top+h,r);g.arcTo(x,top+h,x,top,r);g.arcTo(x,top,x+w+2*p,top,r);g.closePath();g.fill();g.shadowColor="transparent";g.fillStyle="#fff";g.fillText(t,x+p,y)};
+  const paint=(k,on)=>{let y=M;const P=(t,sz)=>{if(on)pill(t.toUpperCase(),M,y,sz)};const T=(t,x,f,col,sz)=>{if(on)txt(t,x,y,f,col,sz)};g.textBaseline="alphabetic";g.textAlign="left";
+    y+=38;P(tag,38);y+=16;
+    let ts=96;do{g.font=`700 ${ts}px ${OS}`;ts-=4}while(g.measureText(title.toUpperCase()).width>IW&&ts>64);ts+=4;
+    g.font=`700 ${ts}px ${OS}`;wrap(title.toUpperCase(),IW).forEach(l=>{y+=ts*1.14;T(l,M,`700 ${ts}px ${OS}`,"#fff",ts)});y+=20;
+    const fs=46*k,nf=`700 ${fs*1.12}px ${OS}`,tf=`600 ${fs*.92}px ${IN}`,hh=fs*.72;
+    B.forEach(([h,L],bi)=>{if(bi)y+=fs*.42;
+      if(h){y+=fs*1.15;P(h,hh);y+=fs*.28}
+      g.font=nf;const nw=L.map(([n])=>g.measureText(String(n)).width),short=nw.filter(w=>w<=IW*.3),col=Math.max(fs*1.4,...short)+fs*.5;
+      L.forEach(([n,t],i)=>{const off=nw[i]<=IW*.3?col:nw[i]+fs*.5;g.font=tf;const ls=wrap(t,IW-off);
+        ls.forEach((l,j)=>{y+=fs*(j?1.12:1.42);if(!j)T(String(n),M,nf,"#fff",fs);T(l,M+off,tf,"#fff",fs*.92)})})});
+    y+=B.length?44:20;const y0=y;
+    y+=36;P(res[0],34);y+=14;
+    let rs=130;do{g.font=`700 ${rs}px ${OS}`;rs-=6}while(g.measureText(res[1].toUpperCase()).width>IW-190&&rs>60);rs+=6;
+    y+=rs*1.02;T(res[1].toUpperCase(),M,`700 ${rs}px ${OS}`,"#fff",rs);
+    const lg=document.querySelector("img.logo"),ls=132;if(on&&lg&&lg.complete){g.globalAlpha=.92;g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=14;g.shadowOffsetY=0;g.drawImage(lg,X-M-ls,y-ls+10,ls,ls);g.globalAlpha=1;g.shadowColor="transparent"}
+    return y+M*.8};
+  let k=1;while(paint(k,false)>1620&&k>.5)k-=.04;
+  c.width=X;c.height=Math.ceil(paint(k,false));paint(k,true);
+  return new Promise(r=>c.toBlob(r,"image/png"))}
+async function stOpen(d){$("story").style.display="flex";$("stMsg").textContent="Gerando a imagem...";stBlob=await stDraw(d);
+  if(stUrl)URL.revokeObjectURL(stUrl);stUrl=URL.createObjectURL(stBlob);$("stImg").src=stUrl;$("stMsg").textContent="Fundo transparente. A cor atrás é só para você enxergar."}
+const stFile=()=>new File([stBlob],"treino-team-paunksnis.png",{type:"image/png"});
+$("ladImg").onclick=()=>stOpen(stLad());
+$("runImg").onclick=()=>stOpen(stRun());
+$("stX").onclick=()=>{$("story").style.display="none"};
+$("stCopy").onclick=async()=>{if(!stBlob)return;try{await navigator.clipboard.write([new ClipboardItem({"image/png":stBlob})]);$("stMsg").textContent="Copiada ✓ Agora é só colar no story."}
+  catch(e){$("stMsg").textContent="Não deu para copiar por aqui. Segure o dedo na imagem e toque em Copiar, ou use Salvar."}};
+$("stSave").onclick=async()=>{if(!stBlob)return;const f=stFile();
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=="AbortError")$("stMsg").textContent="Não deu para abrir o compartilhamento. Segure o dedo na imagem para salvar."}return}
+  const a=document.createElement("a");a.href=stUrl;a.download=f.name;a.click()};
 /* ---------- AMRAP e INTERVALO FIXO ----------
    xd = duração de cada round feito (no intervalo, posição = round). xs = início do round atual. xr = fim do descanso 1:1.
    Os avisos vão numa faixa de áudio única, então tocam com a tela bloqueada (menos o fim do descanso 1:1, que depende do toque). */
@@ -705,6 +778,7 @@ function xEnd(){
   else m=`Você marcou ${ok.length} de ${W.n} rounds.`;
   if(nw){m+=A?" Novo recorde.":" Nova melhor média.";try{localStorage.setItem("tp_ladder",JSON.stringify(b))}catch(e){}}
   $("ladTop").textContent="FIM DO TREINO";$("ladClock").textContent=A?ok.length:avg?lfmt(avg):"✓";$("ladMsg").textContent=(A?(ok.length===1?"round completo. ":"rounds completos. "):avg?"média por round. ":"")+m;
+  lres=A?["Resultado",ok.length+(ok.length===1?" round":" rounds")]:avg?[ok.length===W.n?"Média por round":`Média de ${ok.length} de ${W.n} rounds`,lfmt(avg)]:["Tempo total",lfmt(xT())];$("ladImg").style.display="";
   const rows=A?xd:Array.from({length:W.n},(_,i)=>xd[i]);
   $("ladEx").className="";$("ladEx").innerHTML=rows.length?'<div class="card" style="margin-top:12px"><h3>Tempo por round</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding:6px 0 10px;font-size:15px">'+rows.map((x,i)=>`<div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Round ${i+1}</span><b>${x?lfmt(x):"sem marca"}</b></div>`).join("")+"</div></div>":"";
   $("ladNext").disabled=false;$("ladNext").textContent="De novo";$("ladPause").style.display=$("ladBack").style.display="none";xDraw()}
@@ -731,7 +805,7 @@ function ladTick(){
 function ladBegin(){
   if(clips){const pcm=new Int16Array(Math.ceil((W.m?14+xT():13)*SR));(W.m?xEvents():[[7,"count"],[8,"count"],[9,"count"],[10,"start"]]).forEach(([s,k])=>{const c=clips[k],o=s*SR;for(let i=0;i<c.length&&o+i<pcm.length;i++)pcm[o+i]=c[i]*32000});
     if(lprep)URL.revokeObjectURL(lprep);lprep=URL.createObjectURL(wavFromInt16(pcm));lplay(lprep)}
-  xd=[];xs=xr=xp=0;xsy=Date.now();LR=W.rounds(lv);lr=1;lsplit=[];lacc=0;lt0=Date.now();lst="prep";wake();
+  $("ladImg").style.display="none";xd=[];xs=xr=xp=0;xsy=Date.now();LR=W.rounds(lv);lr=1;lsplit=[];lacc=0;lt0=Date.now();lst="prep";wake();
   $("ladCfg").style.display="none";$("ladRun").style.display="flex";$("ladPause").style.display=$("ladBack").style.display="";
   ladDraw();clearInterval(lint);lint=setInterval(ladTick,100);ladTick()}
 function ladEnd(cap){
@@ -739,6 +813,7 @@ function ladEnd(cap){
   let m;if(cap)m=`Tempo limite. Você fechou ${lsplit.length} de ${LR.length} ${W.u?"etapas":"rounds"}.`;
   else{m=t<L.fire*60?"🔥 Absurdo!":t<L.great*60?"Ótimo tempo!":t<L.goal*60?"Meta batida!":"Treino concluído!";
     const b=ladBest();if(!b[lkey()]||t<b[lkey()]){b[lkey()]=t;m+=" Novo melhor tempo.";try{localStorage.setItem("tp_ladder",JSON.stringify(b))}catch(e){}}}
+  lres=cap?["Tempo limite "+lfmt(t),`${lsplit.length} de ${LR.length} ${W.u?"etapas":"rounds"}`]:["Tempo",lfmt(t)];$("ladImg").style.display="";
   $("ladTop").textContent=cap?"TEMPO ESGOTADO":"FIM DO TREINO";$("ladClock").textContent=lfmt(t);$("ladMsg").textContent=m;
   $("ladEx").className="";$("ladEx").innerHTML='<div class="card" style="margin-top:12px"><h3>Tempo por '+(W.u?"etapa":"round")+'</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding:6px 0 10px;font-size:15px">'+lsplit.map((x,i)=>`<div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">${W.u||"Round"} ${i+1}</span><b>${lfmt(x-(lsplit[i-1]||0))}</b></div>`).join("")+"</div></div>";
   $("ladNext").textContent="De novo";$("ladPause").style.display=$("ladBack").style.display="none";ladDraw()}
