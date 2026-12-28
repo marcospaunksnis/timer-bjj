@@ -83,7 +83,10 @@ h1 span{color:var(--red)}
 #ladMsg{text-align:center;color:var(--mut);font-size:14px;font-weight:600;min-height:20px}
 .lx{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 18px;margin-top:8px;font-size:18px;font-weight:600}
 .lx b{font-family:Oswald,sans-serif;font-size:44px;line-height:1.15;min-width:58px;text-align:center;color:#fff}
-.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:14px 0 6px}
+.lx.u b{min-width:104px}.lx b.t{font-size:32px;line-height:1.6}
+.sm .lx{padding:3px 16px;margin-top:5px;font-size:16px}.sm .lx b{font-size:28px;line-height:1.35;min-width:70px}.sm .lx b.t{font-size:24px;line-height:1.55}
+.plabel{font-size:11.5px;font-weight:600;color:var(--mut);margin:0 0 6px 2px}
+.dots{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;margin:14px 0 6px}
 .dots i{height:8px;border-radius:4px;background:#2a2a2f}.dots i.d{background:var(--ok)}.dots i.c{background:var(--red)}
 #ladNext{margin-top:auto;padding:24px 16px;font-size:26px}
 .l2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -97,6 +100,9 @@ h1 span{color:var(--red)}
     <div><h1>Timer <span>BJJ</span> Picos</h1><div class="sub">Rounds com picos de intensidade dentro do round</div></div>
   </header>
 
+  <div class="plabel">Treinos por tempo</div>
+  <div class="presets" id="wods"></div>
+  <div class="plabel">Rounds com picos</div>
   <div class="presets" id="presets"></div>
 
   <div class="card">
@@ -134,18 +140,7 @@ h1 span{color:var(--red)}
 <div id="lad"><div class="in">
   <div class="top"><span id="ladTop">TREINO POR TEMPO</span><button class="x" id="ladExit">✕ Sair</button></div>
   <div id="ladCfg">
-    <h2>Escada 1 a 10</h2>
-    <div class="sub" style="font-size:14px;line-height:1.5">10 rounds subindo, sem descanso programado. Termine no menor tempo possível.</div>
-    <div class="card" style="margin-top:14px"><h3>Em cada round</h3>
-      <div class="row"><label>Burpees<small>1-2-3-4-5-6-7-8-9-10</small></label><b>55 no total</b></div>
-      <div class="row"><label>Agachamento sem carga<small>2-4-6-8-10-12-14-16-18-20</small></label><b>110 no total</b></div>
-      <div class="row"><label>Swing com kettlebell<small>3-6-9-12-15-18-21-24-27-30</small></label><b>165 no total</b></div>
-    </div>
-    <div class="card"><h3>Carga</h3>
-      <div class="row"><label>Kettlebell<small>homens 24 a 32 kg · mulheres 16 a 24 kg</small></label></div>
-      <div class="row"><label>Colete<small>homens 9 kg · mulheres 6 kg</small></label><div class="seg" id="ladVest"><button data-v="0">Sem</button><button data-v="1">Com</button></div></div>
-    </div>
-    <div class="card"><h3>Metas</h3><div class="row"><label id="ladGoals" style="line-height:1.7"></label></div></div>
+    <div id="ladInfo"></div>
     <div class="sum" id="ladLast"></div>
     <button class="big" id="ladStart">Iniciar</button>
   </div>
@@ -200,7 +195,6 @@ const fmtCfg=(k,v)=>isTime(k)?(k==="prep"?v+"s":fmt(v)):(["pdur","warn"].include
 
 function renderPresets(){
   const box=document.getElementById("presets");box.innerHTML="";
-  const lb=document.createElement("button");lb.className="chip";lb.textContent="🔥 Escada 1 a 10";lb.onclick=ladOpen;box.appendChild(lb);
   const all={...PRESETS};if(custom)all["Meu treino"]=custom;
   Object.entries(all).forEach(([n,p])=>{
     const b=document.createElement("button");b.className="chip";b.textContent=n;
@@ -454,36 +448,73 @@ $("bReset").onclick=()=>{if(useTrack&&player)player.pause();running=false;build(
 $("bSkip").onclick=()=>{if(finished)return;const nx=phases[pi+1];if(nx)setT(nx.start+0.01);else{if(player)player.pause();finish()}tick()};
 $("bExit").onclick=()=>{running=false;finished=true;clearInterval(timer);if(player)player.pause();$("run").style.display="none";$("cfg").style.display="block";try{lock&&lock.release()}catch(e){}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&running){wake();tick()}});
-/* ---------- ESCADA 1 A 10 (por tempo) ----------
-   Round n = n burpees + 2n agachamentos + 3n swings. Cronômetro pelo relógio do celular,
-   então continua certo mesmo se a tela bloquear. */
-const LAD={0:{goal:22,great:18,fire:15,cap:0},1:{goal:27,great:23,fire:19,cap:35}};
+/* ---------- TREINOS POR TEMPO ----------
+   Para incluir outro treino, acrescente um item em WODS. rounds = lista de rounds, cada um com [quantidade, exercício].
+   opt = botão de escolha; cada item de lv traz metas em minutos (goal, great, fire) e limite (cap).
+   Cronômetro pelo relógio do celular, então continua certo mesmo se a tela bloquear. */
+const HR="Flexões soltando as mãos",AV="Avanços para trás alternados com halter",WB="Wall balls",DP="Devil press com 1 halter (5 por lado)",C2="Corrida";
+const remo=c=>c.map((n,i)=>[[n+" cal","Remo"],[10+2*i,"Supino no chão com halteres"],[8,"Barra fixa estrita"],[25,"Abdominais"]]);
+const WODS=[
+ {id:"escada",name:"Escada 1 a 10",desc:"10 rounds subindo, sem descanso programado.",view:"seq",
+  rounds:()=>Array.from({length:10},(_,i)=>[[i+1,"Burpees"],[2*i+2,"Agachamentos"],[3*i+3,"Swings com kettlebell"]]),
+  load:[["Kettlebell","homens 24 a 32 kg · mulheres 16 a 24 kg"]],
+  opt:["Colete","homens 9 kg · mulheres 6 kg",["Sem","Com"],["sem colete","com colete"]],
+  lv:[{goal:22,great:18,fire:15,cap:0},{goal:27,great:23,fire:19,cap:35}]},
+ {id:"halteres",name:"Halteres + 200 m",desc:"5 rounds iguais, corpo inteiro com pouco equipamento.",view:"same",
+  rounds:()=>Array.from({length:5},()=>[[10,"Levantamento terra com halteres"],[5,"Down ups com flexão"],[8,"Agachamentos com halteres"],[4,"Down ups com flexão"],[6,"Shoulder to overhead com halteres"],[3,"Down ups com flexão"],["200 m",C2]]),
+  load:[["Halteres","homens 16 a 22 kg · mulheres 9 a 16 kg"]],
+  notes:[["Down up com flexão","Desça até a prancha alta, faça uma flexão completa, traga os pés para baixo do corpo e fique em pé. Sem salto."],["No lugar dos halteres","Kettlebells, sandbag ou barra, com carga adequada"],["No lugar da corrida","Remo ou ski 250/200 m · BikeErg 500/400 m · air bike 16/12 cal · 100 double unders · 200 single unders"]],
+  lv:[{goal:22,great:19,fire:16,cap:30}]},
+ {id:"remo",name:"Remo + supino",desc:"5 rounds: o remo desce e o supino sobe.",view:"seq",
+  rounds:v=>remo(v?[24,20,16,12,8]:[30,25,20,15,10]),
+  opt:["Calorias","30 a 10 cal ou 24 a 8 cal",["Homens","Mulheres"],["homens","mulheres"]],
+  notes:[["No lugar do remo","Ski ou BikeErg: mesmas calorias<br>Air bike: homens 24-20-16-12-8 · mulheres 18-15-12-9-6<br>Corrida: 400-300-250-200-100 m"],["No lugar da barra fixa","8 com elástico, ou 12 remadas invertidas, na argola ou no TRX"]],
+  lv:[{goal:23,great:19,fire:17,cap:30},{goal:23,great:19,fire:17,cap:30}]},
+ {id:"devil",name:"Devil press + 200 m",desc:"5 rounds: cada um acrescenta um exercício.",view:"rounds",
+  rounds:()=>[[[10,DP],["200 m",C2]],[[10,DP],[20,WB],["200 m",C2]],[[10,DP],[20,WB],[30,AV],["200 m",C2]],[[10,DP],[20,WB],[30,AV],[40,HR],["200 m",C2]],[[10,DP],[20,WB],[30,AV],[40,HR],[50,"Turkish sit-ups com a wall ball"]]],
+  lv:[{}]}
+];
+let W=WODS[0],LR=W.rounds(0);
+const lkey=()=>W.id==="escada"?String(lv):W.id+"-"+lv; // "0" e "1" mantêm os tempos já salvos da escada
+WODS.forEach(w=>{const b=document.createElement("button");b.className="chip";b.textContent="🔥 "+w.name;b.onclick=()=>{W=w;lv=0;ladOpen()};document.getElementById("wods").appendChild(b)});
 let lv=0,lr=1,lsplit=[],lt0=0,lacc=0,lst="cfg",lint=null,lel=null,lprep=null;
 const lfmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const lT=()=>lacc+(lst==="run"||lst==="prep"?(Date.now()-lt0)/1000:0);
 function lplay(src){if(!src)return;try{if(!lel)lel=new Audio();lel.src=src;lel.play().catch(()=>{})}catch(e){}}
 function ladBest(){try{return JSON.parse(localStorage.getItem("tp_ladder")||"{}")}catch(e){return{}}}
-function ladCfgShow(){const L=LAD[lv],b=ladBest()[lv];
-  document.querySelectorAll("#ladVest button").forEach(x=>x.classList.toggle("on",+x.dataset.v===lv));
-  $("ladGoals").innerHTML=`Meta: abaixo de ${L.goal} min<br>Ótimo: abaixo de ${L.great} min<br>🔥 Abaixo de ${L.fire} min`+(L.cap?`<br>Tempo limite: ${L.cap} min`:"");
-  $("ladLast").innerHTML=b?`Melhor tempo ${lv?"com":"sem"} colete: <b>${lfmt(b)}</b>`:""}
-function ladOpen(){lst="cfg";$("lad").style.display="flex";$("ladCfg").style.display="block";$("ladRun").style.display="none";$("ladTop").textContent="TREINO POR TEMPO";ladCfgShow()}
+const lrow=(t,sub,r)=>`<div class="row"><label>${t}${sub?`<small>${sub}</small>`:""}</label>${r||""}</div>`;
+const lcard=(t,h)=>`<div class="card"><h3>${t}</h3>${h}</div>`;
+function ladCfgShow(){const L=W.lv[lv],b=ladBest()[lkey()];LR=W.rounds(lv);let h=`<h2>${W.name}</h2><div class="sub" style="font-size:14px;line-height:1.5;margin-bottom:14px">${W.desc} Termine no menor tempo possível.</div>`;
+  if(W.view==="seq")h+=lcard(`${LR.length} rounds`,LR[0].map(([,t],j)=>{const q=LR.map(r=>r[j][0]),n=q.map(x=>parseInt(x)),cal=/cal/.test(q[0])?" cal":"";
+    return lrow(t,n.every(x=>x===n[0])?n[0]+" por round":n.join("-")+cal,`<b style="white-space:nowrap">${n.reduce((x,y)=>x+y)}${cal} no total</b>`)}).join(""));
+  else if(W.view==="same")h+=lcard(`Em cada um dos ${LR.length} rounds`,LR[0].map(([n,t])=>lrow(t,"",`<b style="white-space:nowrap">${n}</b>`)).join(""));
+  else h+=LR.map((r,i)=>lcard("Round "+(i+1),r.map(([n,t])=>lrow(t,"",`<b style="white-space:nowrap">${n}</b>`)).join(""))).join("");
+  let c=(W.load||[]).map(x=>lrow(...x)).join("");
+  if(W.opt)c+=lrow(W.opt[0],W.opt[1],`<div class="seg" id="ladOpt">${W.opt[2].map((x,i)=>`<button data-v="${i}" class="${i===lv?"on":""}">${x}</button>`).join("")}</div>`);
+  if(c)h+=lcard(W.load?"Carga":"Versão",c);
+  if(L.goal)h+=lcard("Metas",`<div class="row"><label style="line-height:1.7">Meta: abaixo de ${L.goal} min<br>Ótimo: abaixo de ${L.great} min<br>🔥 Abaixo de ${L.fire} min${L.cap?`<br>Tempo limite: ${L.cap} min`:""}</label></div>`);
+  if(W.notes)h+=lcard("Observações",W.notes.map(x=>lrow(...x)).join(""));
+  $("ladInfo").innerHTML=h;
+  document.querySelectorAll("#ladOpt button").forEach(x=>x.onclick=()=>{lv=+x.dataset.v;ladCfgShow()});
+  $("ladLast").innerHTML=b?`Melhor tempo${W.opt?" "+W.opt[3][lv]:""}: <b>${lfmt(b)}</b>`:""}
+function ladOpen(){lst="cfg";$("lad").style.display="flex";$("ladCfg").style.display="block";$("ladRun").style.display="none";$("ladTop").textContent="TREINO POR TEMPO";ladCfgShow();$("lad").scrollTop=0}
 function ladDraw(){
-  $("ladDots").innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<lr-1?"d":i===lr-1&&lst!=="done"?"c":""}"></i>`).join("");
+  $("ladDots").innerHTML=LR.map((_,i)=>`<i class="${i<lr-1?"d":i===lr-1&&lst!=="done"?"c":""}"></i>`).join("");
   if(lst==="done")return;
-  $("ladTop").textContent=`ROUND ${lr}/10`;
-  $("ladEx").innerHTML=[[lr,"Burpees"],[lr*2,"Agachamentos"],[lr*3,"Swings"]].map(([n,t])=>`<div class="lx"><b>${n}</b>${t}</div>`).join("");
-  $("ladNext").textContent=lr===10?"Terminei!":"Round feito";
+  $("ladTop").textContent=`ROUND ${lr}/${LR.length}`;
+  const ex=LR[lr-1],u=ex.some(x=>typeof x[0]==="string");$("ladEx").className=ex.length>3?"sm":"";
+  $("ladEx").innerHTML=ex.map(([n,t])=>`<div class="lx${u?" u":""}"><b class="${typeof n==="string"?"t":""}">${n}</b>${t}</div>`).join("");
+  $("ladNext").textContent=lr===LR.length?"Terminei!":"Round feito";
   $("ladPause").textContent=lst==="pause"?"Continuar":"Pausar";
   $("ladBack").style.visibility=lr>1?"visible":"hidden"}
 function ladTick(){
   if(lst==="prep"){const r=10-lT();if(r>0){$("ladClock").textContent=Math.ceil(r);$("ladMsg").textContent="Preparar";return}
     lt0+=10000;lst="run";vib(VIB.start);ladDraw()}
   if(lst==="done")return;
-  const t=lT(),L=LAD[lv];
+  const t=lT(),L=W.lv[lv];
   if(L.cap&&t>=L.cap*60){ladEnd(true);return}
   $("ladClock").textContent=lfmt(t);
-  $("ladMsg").textContent=lst==="pause"?"⏸ Pausado":lsplit.length?`Último round em ${lfmt(lsplit[lsplit.length-1]-(lsplit[lsplit.length-2]||0))}`:`Meta: abaixo de ${L.goal} min`}
+  $("ladMsg").textContent=lst==="pause"?"⏸ Pausado":lsplit.length?`Último round em ${lfmt(lsplit[lsplit.length-1]-(lsplit[lsplit.length-2]||0))}`:L.goal?`Meta: abaixo de ${L.goal} min`:"Vamos!"}
 function ladBegin(){
   if(clips){const pcm=new Int16Array(13*SR);[[7,"count"],[8,"count"],[9,"count"],[10,"start"]].forEach(([s,k])=>{const c=clips[k],o=s*SR;for(let i=0;i<c.length&&o+i<pcm.length;i++)pcm[o+i]=c[i]*32000});
     if(lprep)URL.revokeObjectURL(lprep);lprep=URL.createObjectURL(wavFromInt16(pcm));lplay(lprep)}
@@ -491,23 +522,22 @@ function ladBegin(){
   $("ladCfg").style.display="none";$("ladRun").style.display="flex";$("ladPause").style.display=$("ladBack").style.display="";
   ladDraw();clearInterval(lint);lint=setInterval(ladTick,100);ladTick()}
 function ladEnd(cap){
-  const t=cap?LAD[lv].cap*60:lT(),L=LAD[lv];lst="done";clearInterval(lint);lplay(clipUrls.end);vib(VIB.end);try{lock&&lock.release()}catch(e){}
-  let m;if(cap)m=`Tempo limite. Você fechou ${lsplit.length} de 10 rounds.`;
+  const t=cap?W.lv[lv].cap*60:lT(),L=W.lv[lv];lst="done";clearInterval(lint);lplay(clipUrls.end);vib(VIB.end);try{lock&&lock.release()}catch(e){}
+  let m;if(cap)m=`Tempo limite. Você fechou ${lsplit.length} de ${LR.length} rounds.`;
   else{m=t<L.fire*60?"🔥 Absurdo!":t<L.great*60?"Ótimo tempo!":t<L.goal*60?"Meta batida!":"Treino concluído!";
-    const b=ladBest();if(!b[lv]||t<b[lv]){b[lv]=t;m+=" Novo melhor tempo.";try{localStorage.setItem("tp_ladder",JSON.stringify(b))}catch(e){}}}
+    const b=ladBest();if(!b[lkey()]||t<b[lkey()]){b[lkey()]=t;m+=" Novo melhor tempo.";try{localStorage.setItem("tp_ladder",JSON.stringify(b))}catch(e){}}}
   $("ladTop").textContent=cap?"TEMPO ESGOTADO":"FIM DO TREINO";$("ladClock").textContent=lfmt(t);$("ladMsg").textContent=m;
-  $("ladEx").innerHTML='<div class="card" style="margin-top:12px"><h3>Tempo por round</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding:6px 0 10px;font-size:15px">'+lsplit.map((x,i)=>`<div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Round ${i+1}</span><b>${lfmt(x-(lsplit[i-1]||0))}</b></div>`).join("")+"</div></div>";
+  $("ladEx").className="";$("ladEx").innerHTML='<div class="card" style="margin-top:12px"><h3>Tempo por round</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding:6px 0 10px;font-size:15px">'+lsplit.map((x,i)=>`<div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Round ${i+1}</span><b>${lfmt(x-(lsplit[i-1]||0))}</b></div>`).join("")+"</div></div>";
   $("ladNext").textContent="De novo";$("ladPause").style.display=$("ladBack").style.display="none";ladDraw()}
 $("ladStart").onclick=ladBegin;
 $("ladNext").onclick=()=>{if(lst==="done"){ladOpen();return}if(lst!=="run")return;
   const t=lT();if(t-(lsplit[lsplit.length-1]||0)<1.5)return; // ignora toque duplo
-  lsplit.push(t);lr++;if(lsplit.length===10){ladEnd(false);return}
+  lsplit.push(t);lr++;if(lsplit.length===LR.length){ladEnd(false);return}
   lplay(clipUrls.count);vib(80);ladDraw();ladTick()};
 $("ladPause").onclick=()=>{if(lst==="run"){lacc=lT();lst="pause"}else if(lst==="pause"){lt0=Date.now();lst="run";wake()}ladDraw();ladTick()};
 $("ladBack").onclick=()=>{if((lst==="run"||lst==="pause")&&lr>1){lr--;lsplit.pop();ladDraw();ladTick()}};
 $("ladExit").onclick=()=>{if(lst==="run"&&!$("ladExit").dataset.ok){const x=$("ladExit");x.dataset.ok=1;x.textContent="Toque de novo para sair";setTimeout(()=>{delete x.dataset.ok;x.textContent="✕ Sair"},2500);return}
   lst="cfg";clearInterval(lint);if(lel)lel.pause();$("lad").style.display="none";try{lock&&lock.release()}catch(e){}};
-document.querySelectorAll("#ladVest button").forEach(b=>b.onclick=()=>{lv=+b.dataset.v;ladCfgShow()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(lst==="run"||lst==="prep")){wake();ladTick()}});
 renderCfg();renderClips();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
