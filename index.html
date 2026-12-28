@@ -141,7 +141,7 @@ h1 span{color:var(--red)}
   <div class="sum" id="sum"></div>
   <button class="big" id="bStart">Iniciar</button>
   <button class="ghost" id="bSave">Salvar como "Meu treino"</button>
-  <div class="foot">Prof. Dr. Marcos Paunksnis · CREF 129857-G/SP<br>Funciona com a tela bloqueada: o treino vira uma faixa de áudio, como música.<br>Use o volume do celular no máximo.</div>
+  <div class="foot">Prof. Dr. Marcos Paunksnis · CREF 129857-G/SP<br>Funciona com a tela bloqueada: o treino vira uma faixa de áudio, como música.<br>Use o volume do celular no máximo.<br><span id="ver"></span></div>
 </div>
 
 <div id="lad"><div class="in">
@@ -688,7 +688,7 @@ function stRun(){const n=Object.keys(PRESETS).find(k=>JSON.stringify(PRESETS[k])
   if(cfg.rounds>1&&cfg.rest)L.push([fmt(cfg.rest),"de descanso"]);
   return["Jiu-jitsu",n&&n!=="Exemplo 3' + picos"?n:cfg.pmax>0?"Rounds com picos":"Rounds",[["",L]],["Tempo de luta",fmt(cfg.rounds*cfg.work)]]}
 async function stDraw([tag,title,B,res]){
-  try{await Promise.all(['700 90px Oswald','500 40px Oswald','600 40px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
+  try{await Promise.race([Promise.all(['700 90px Oswald','500 40px Oswald','600 40px Inter'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,1200))])}catch(e){} // internet lenta não trava a imagem
   const X=1080,M=48,IW=X-2*M,OS='Oswald, "Arial Narrow", Impact, sans-serif',IN='Inter, -apple-system, Arial, sans-serif';
   const c=document.createElement("canvas"),g=c.getContext("2d");
   const wrap=(t,w)=>{const o=[];let l="";String(t).split(" ").forEach(p=>{const n=l?l+" "+p:p;if(l&&g.measureText(n).width>w){o.push(l);l=p}else l=n});o.push(l);return o};
@@ -828,6 +828,17 @@ $("ladExit").onclick=()=>{if(lst==="run"&&!$("ladExit").dataset.ok){const x=$("l
   const cl=lst==="list";clearInterval(lint);$("lad").classList.remove("rest");$("ladNext").disabled=false;if(lel)lel.pause();if(cl){lst="cfg";$("lad").style.display="none"}else wodList();try{lock&&lock.release()}catch(e){}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(lst==="run"||lst==="prep")){wake();ladTick()}});
 renderCfg();renderClips();
+/* ---------- ATUALIZAÇÃO AUTOMÁTICA ----------
+   Ao publicar mudança, aumente VER aqui, o número em version.json e o CACHE em sw.js.
+   Nunca recarrega no meio de um treino nem na tela de resultado. */
+const VER=9;$("ver").textContent="Versão "+VER;
+async function checkUpdate(){try{
+  const r=await fetch("version.json",{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;
+  const idle=!running&&$("run").style.display!=="flex"&&["cfg","list"].includes(lst)&&$("story").style.display!=="flex";
+  if(v>VER&&idle&&sessionStorage.getItem("tp_upd")!==String(v)){sessionStorage.setItem("tp_upd",String(v));
+    if("serviceWorker" in navigator){const g=await navigator.serviceWorker.getRegistration();if(g)await g.update().catch(()=>{})}
+    location.reload()}}catch(e){}}
+checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
 </body>
