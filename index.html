@@ -79,6 +79,11 @@ h1 span{color:var(--red)}
 #stBox{flex:1;min-height:0;margin:10px 0;border-radius:14px;background:linear-gradient(160deg,#6d7f8c,#39434b 45%,#7a6a5c);display:flex;align-items:center;justify-content:center;padding:14px}
 #stBox img{max-width:100%;max-height:100%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #runImg{display:none}#run.done #runImg{display:block}
+.how{margin:6px 0 12px;padding-left:20px;font-size:14px;line-height:1.5}.how li{margin-bottom:5px}.how li::marker{color:var(--red);font-weight:800}
+.xi{cursor:pointer}.xi i{display:inline-block;font-style:normal;font-size:11px;font-weight:800;line-height:17px;width:17px;height:17px;text-align:center;border-radius:50%;background:#3a3a42;color:#fff;margin-left:7px;vertical-align:2px}
+#exBg{display:none;position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.6);align-items:flex-end}
+#exBg>div{width:100%;background:#222227;border-radius:20px 20px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+#exT{font-family:Oswald,sans-serif;font-size:22px}#exD{font-size:16px;line-height:1.5;margin:8px 0 14px}
 /* ESCADA */
 #lad{display:none;position:fixed;inset:0;z-index:5;background:var(--bg);flex-direction:column;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
 #lad .in{width:100%;max-width:520px;margin:0 auto;flex:1;display:flex;flex-direction:column}
@@ -161,11 +166,14 @@ h1 span{color:var(--red)}
     <div id="ladClock">0:00</div>
     <div id="ladMsg"></div>
     <div id="ladEx" style="margin-bottom:14px"></div>
+    <div class="sub" id="ladTip" style="text-align:center;margin-bottom:10px">Faça de cima para baixo. Toque no nome para ver como se faz.</div>
     <button class="big" id="ladNext">Round feito</button>
     <button class="ghost" id="ladImg" style="display:none">📸 Imagem para o story</button>
     <div class="l2"><button class="ghost" id="ladPause">Pausar</button><button class="ghost" id="ladBack">Voltar</button></div>
   </div>
 </div></div>
+
+<div id="exBg"><div><div id="exT"></div><div id="exD"></div><button class="ghost">Entendi</button></div></div>
 
 <div id="story">
   <div class="top"><span>IMAGEM PARA O STORY</span><button class="x" id="stX">✕ Fechar</button></div>
@@ -516,10 +524,10 @@ const WODS=[
   load:[HAL,CX],
   notes:[["Hang snatches","Divida como quiser, desde que feche 25 por braço em cada bloco de 50"],["No lugar da air bike","Remo, ski ou BikeErg: homens 12-25-38 cal · mulheres 10-20-30 cal<br>Corrida 125-250-375 m · double unders 50-100-150 · single unders 100-200-300"],["Caixa","Também pode ser step-up no banco"]],
   lv:L2(22,19,16,0)},
- {id:"cindy",name:"Remo + Cindy",desc:"6 rounds. O remo entra no 1º, no 4º e no 6º, cada vez mais curto.",eq:"Halteres · remo · barra fixa",opt:HM,
+ {id:"cindy",name:"Remo + Cindy",desc:"Remo e depois rounds: 3, depois 2, depois 1.",eq:"Halteres · remo · barra fixa",opt:HM,
   rounds:v=>rp(6,i=>[...({0:[[mf(v,"500 m","400 m"),"Remo"]],3:[[mf(v,"250 m","200 m"),"Remo"]],5:[[mf(v,"125 m","100 m"),"Remo"]]}[i]||[]),[10,"Levantamento terra com halteres"],[10,"Burpees laterais sobre o halter"],[5,"Barra fixa"],[10,"Flexões"],[15,"Agachamentos"]]),
-  show:v=>[["Em cada um dos 6 rounds",[[10,"Levantamento terra com halteres"],[10,"Burpees laterais sobre o halter"],[5,"Barra fixa"],[10,"Flexões"],[15,"Agachamentos"]]],["Remo antes do round",[[mf(v,"500 m","400 m"),"Round 1"],[mf(v,"250 m","200 m"),"Round 4"],[mf(v,"125 m","100 m"),"Round 6"]]]],
-  load:[HAL],
+  show:v=>[["Cada round tem",[[10,"Levantamento terra com halteres"],[10,"Burpees laterais sobre o halter"],[5,"Barra fixa"],[10,"Flexões"],[15,"Agachamentos"]]],["Siga esta ordem",[[mf(v,"500 m","400 m"),"Remo"],["3 rounds","dos exercícios acima"],[mf(v,"250 m","200 m"),"Remo"],["2 rounds","dos exercícios acima"],[mf(v,"125 m","100 m"),"Remo"],["1 round","dos exercícios acima"]]]],
+  load:[["Halteres","homens 16 a 22 kg · mulheres 9 a 16 kg<br>Avançado: homens 27 kg · mulheres 18 kg"]],
   notes:[["No lugar do remo","Ski: mesma distância<br>BikeErg 1000/800 · 500/400 · 250/200 m<br>Air bike 32/24 · 16/12 · 8/6 cal<br>Corrida 400 · 200 · 100 m"],["No lugar da barra fixa","5 com elástico, 5 com salto, 8 remadas invertidas, na argola ou no TRX, ou 8 remadas curvadas com halteres"]],
   lv:L2(20,17,15,25)},
  {id:"201510",name:"20-15-10",desc:"3 rounds curtos e rápidos.",eq:"Halteres · caixa · remo",view:"seq",opt:["Calorias do remo","20-15-10 ou 15-11-7",["20-15-10","15-11-7"],["20-15-10 cal","15-11-7 cal"]],
@@ -547,12 +555,12 @@ const WODS=[
   lv:[{goal:25,great:20,fire:17,cap:30}]},
  {id:"blocos",name:"Blocos 5-4-3-2-1",desc:"15 rounds divididos em blocos de 5, 4, 3, 2 e 1. Corra 400 m ao fim de cada bloco.",eq:"Halteres · corrida",
   rounds:()=>rp(15,i=>[...BL,...([4,8,11,13,14].includes(i)?[["400 m",C2]]:[])]),
-  show:()=>[["Em cada um dos 15 rounds",BL],["Corrida de 400 m",[["400 m","Depois dos rounds 5, 9, 12, 14 e 15"]]]],
+  show:()=>[["Cada round tem",BL],["Siga esta ordem",[5,4,3,2,1].map(n=>[n+(n>1?" rounds":" round"),"e depois corra 400 m"])]],
   load:[HAL],notes:[["No lugar da corrida",R400]],
   lv:[{goal:45,great:35,fire:30,cap:0}]},
  {id:"sandbag",name:"Sandbag + bike",desc:"3 blocos de 5 rounds, com bike entre os blocos.",eq:"Sandbag · caixa · corda · BikeErg",opt:HM,
   rounds:v=>rp(15,i=>[...SB,...(i===4||i===9?[[mf(v,"1000 m","800 m"),"BikeErg"]]:[])]),
-  show:v=>[["Em cada um dos 15 rounds",SB],["BikeErg",[[mf(v,"1000 m","800 m"),"Depois dos rounds 5 e 10"]]]],
+  show:v=>[["Cada round tem",SB],["Siga esta ordem",[["5 rounds","dos exercícios acima"],[mf(v,"1000 m","800 m"),"BikeErg"],["5 rounds","dos exercícios acima"],[mf(v,"1000 m","800 m"),"BikeErg"],["5 rounds","dos exercícios acima"]]]],
   load:[["Sandbag","homens 45 a 68 kg · mulheres 27 a 45 kg"],CX],
   notes:[["No lugar do sandbag","Power clean com barra: homens 61 a 84 kg · mulheres 43 a 57 kg"],["No lugar do box jump","Agachamento com salto ou step-up"],["No lugar dos double unders","60 single unders ou 30 mountain climbers"],["No lugar da bike","Remo ou ski 500/400 m · air bike 32/24 cal · corrida 400 m"]],
   lv:L2(32,27,22,0)},
@@ -637,7 +645,7 @@ function wodList(){lst="list";$("lad").style.display="flex";$("ladList").style.d
   ["Todos","AMRAP","Intervalo","Halteres","Kettlebell","Barra","Sem máquina"].forEach(f=>{const b=document.createElement("button");b.className="chip"+(f===wf?" on":"");b.textContent=f;b.onclick=()=>{wf=f;wodList()};F.appendChild(b)});
   WODS.filter(w=>{const q=w.eq.split(" · ");return wf==="Todos"||(wf==="AMRAP"?w.m==="amrap":wf==="Intervalo"?w.m==="int":(wf==="Sem máquina"?!/BikeErg|air bike|remo|GHD/i.test(w.eq):q.includes(wf)))}).forEach(w=>{
     const g=w.lv[0].goal,t=w.lv.map((_,i)=>bt[w.id==="escada"?String(i):w.id+"-"+i]).filter(Boolean);
-    const b=document.createElement("button");b.className="wi";b.innerHTML=`<b>${w.name}</b><span>${w.eq}<br>${w.m?[xSub(w),w.lv[0].short].filter(Boolean).join(" · "):`Por tempo · meta abaixo de ${g} min`}${t.length?` · seu melhor: ${w.m==="amrap"?Math.max(...t)+(Math.max(...t)>1?" rounds":" round"):lfmt(Math.min(...t))+(w.m?" por round":"")}`:""}</span>`;
+    const b=document.createElement("button");b.className="wi";b.innerHTML=`<b>${w.name}</b><span style="color:var(--txt)">${w.desc}</span><span>${w.eq}<br>${w.m?[xSub(w),w.lv[0].short].filter(Boolean).join(" · "):`Por tempo · meta abaixo de ${g} min`}${t.length?` · seu melhor: ${w.m==="amrap"?Math.max(...t)+(Math.max(...t)>1?" rounds":" round"):lfmt(Math.min(...t))+(w.m?" por round":"")}`:""}</span>`;
     b.onclick=()=>{W=w;lv=0;ladOpen()};B.appendChild(b)});
 }
 $("wodOpen").textContent=`🔥 ${WODS.length} treinos prontos`;$("wodOpen").onclick=()=>{wodList();$("lad").scrollTop=0};
@@ -646,15 +654,90 @@ const lfmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%
 const lT=()=>lacc+(lst==="run"||lst==="prep"?(Date.now()-lt0)/1000:0);
 function lplay(src){if(!src)return;try{if(!lel)lel=new Audio();lel.src=src;lel.play().catch(()=>{})}catch(e){}}
 function ladBest(){try{return JSON.parse(localStorage.getItem("tp_ladder")||"{}")}catch(e){return{}}}
+/* Explicação de cada exercício: a primeira regra que casar com o nome vale. */
+const GL=[
+ [/^Down up clean/,"Desça para a prancha com as mãos nos halteres, volte os pés, leve os halteres do chão aos ombros e empurre acima da cabeça."],
+ [/^Down up/,"Desça até a prancha alta, faça uma flexão completa, traga os pés de volta e fique em pé. Sem salto."],
+ [/^Devil press/,"Burpee com a mão no halter. Ao levantar, leve o halter do chão até acima da cabeça em um movimento só. São 5 de cada lado."],
+ [/^Devil clean/,"Burpee com as mãos nos halteres. Ao levantar, leve os halteres aos ombros e depois empurre acima da cabeça."],
+ [/^Burpee box jump/,"Faça um burpee de frente para a caixa, salte em cima dela e desça do outro lado."],
+ [/^Burpees laterais/,"Faça o burpee ao lado do halter e salte de lado por cima dele. Cada salto conta 1."],
+ [/^Burpees sobre/,"Faça o burpee e salte por cima do halter ou da barra. Cada salto conta 1."],
+ [/^Burpee/,"Peito no chão, volte os pés, fique em pé e dê um salto com as mãos acima da cabeça."],
+ [/^Swings americanos/,"Balance o kettlebell entre as pernas e suba até acima da cabeça, com a força do quadril."],
+ [/^Swings russos/,"Balance o kettlebell entre as pernas e suba até a altura do peito, com a força do quadril."],
+ [/^Swings/,"Balance o kettlebell entre as pernas e suba com a força do quadril, não dos braços. Costas retas."],
+ [/^Levantamento terra/,"Carga no chão, costas retas. Empurre o chão e estenda quadril e joelhos até ficar em pé."],
+ [/^Agachamentos? fronta/,"Agache com a carga apoiada na frente dos ombros, cotovelos altos e tronco firme."],
+ [/^Agachamentos com halteres/,"Agache segurando os halteres e suba até estender quadril e joelhos."],
+ [/^Agachamentos$/,"Sem carga. Quadril abaixo da linha do joelho e suba até ficar totalmente em pé."],
+ [/^Goblet squat/,"Segure o peso junto ao peito com as duas mãos e agache com o tronco firme."],
+ [/^Shoulder to overhead/,"Leve os halteres dos ombros até acima da cabeça. Pode usar o impulso das pernas."],
+ [/^Push jerk/,"Flexione de leve os joelhos, dê o impulso e receba os halteres acima da cabeça com os joelhos semiflexionados."],
+ [/^Hang squat clean/,"Comece com a carga na altura das coxas, puxe e receba nos ombros já no fundo do agachamento. Suba."],
+ [/^Squat clean/,"Leve a barra do chão aos ombros, recebendo no fundo do agachamento. Suba para completar."],
+ [/^Hang power clean/,"Comece com a barra na altura das coxas e leve aos ombros sem agachar fundo."],
+ [/^Power clean/,"Leve a carga do chão aos ombros em um movimento só, sem agachar fundo."],
+ [/^Hang clean & jerk/,"Comece com a carga na altura das coxas, leve aos ombros e depois empurre acima da cabeça."],
+ [/^Clean & jerk/,"Leve a barra do chão aos ombros e depois empurre acima da cabeça."],
+ [/^Hang snatch/,"Comece com o halter na altura das coxas e leve direto até acima da cabeça, em um movimento só."],
+ [/^Supino no chão/,"Deitado no chão, desça até os braços tocarem o piso e empurre até estender os cotovelos."],
+ [/^Supino/,"Deitado no banco, desça os halteres até a linha do peito e empurre até estender os cotovelos."],
+ [/^Flexões soltando/,"Desça até o peito no chão, tire as mãos do piso por um instante e empurre de volta."],
+ [/^Flexões nos halteres/,"Flexão com as mãos apoiadas nos halteres. Corpo reto do começo ao fim."],
+ [/^Flexões/,"Peito perto do chão, corpo reto, e empurre até estender os cotovelos."],
+ [/^Barra fixa estrita/,"Suba até o queixo passar da barra, sem balanço."],
+ [/^Barra fixa/,"Comece com os braços estendidos e suba até o queixo passar da barra."],
+ [/^Toes to bar/,"Pendurado na barra, leve os dois pés até tocar nela."],
+ [/^GHD/,"No banco GHD, desça o tronco para trás com controle e suba até sentar. Quem não tem prática deve usar a troca indicada nas observações."],
+ [/^Turkish sit-up/,"Deitado, segure a bola com os braços estendidos para o teto e sente mantendo a bola acima da cabeça."],
+ [/^Abdominais/,"Deite até as costas tocarem o chão e suba até sentar."],
+ [/^Mountain climber/,"Em prancha alta, leve um joelho de cada vez em direção ao peito. Cada perna conta 1."],
+ [/^Avanços andando/,"Ande dando passos de avanço, com a bola acima da cabeça e os braços estendidos. São 12 por perna."],
+ [/^Avanços goblet/,"Peso junto ao peito. Dê o passo e desça até o joelho de trás quase tocar o chão."],
+ [/^Avanços para trás/,"Dê um passo para trás, desça até o joelho quase tocar o chão e volte. Troque a perna a cada repetição."],
+ [/^Step-up/,"Suba na caixa com um pé de cada vez, segurando 1 halter, até ficar em pé em cima dela."],
+ [/^Box jump over/,"Salte em cima da caixa e desça do outro lado. Cada passagem conta 1."],
+ [/^Box jump/,"Salte com os dois pés, fique em pé em cima da caixa e desça."],
+ [/^Wall ball/,"Agache com a bola no peito e, ao subir, arremesse no alvo da parede. Receba e já emende a próxima."],
+ [/^Double under/,"Pule corda com a corda passando duas vezes sob os pés em cada salto."],
+ [/^Sandbag ao ombro/,"Leve o sandbag do chão até o ombro. Troque o ombro a cada repetição."],
+ [/^Carregada/,"Abrace o sandbag na frente do peito e caminhe com o tronco firme."],
+ [/^Farmer/,"Caminhe com um peso em cada mão, ombros para trás e tronco firme."],
+ [/^Anilha/,"Pegue a anilha no chão com as costas retas e leve até acima da cabeça, com os braços estendidos."],
+ [/^Corrida com a wall/,"Corra segurando a bola junto ao corpo."],
+ [/^Corrida/,"Corra a distância em um ritmo que dê para manter até o fim. Na esteira também vale."],
+ [/^Remo/,"No remoergômetro. Empurre primeiro com as pernas e só depois puxe com os braços."],
+ [/^Air bike/,"Bicicleta com braços móveis. Pedale e empurre os braços até o visor marcar as calorias."],
+ [/^BikeErg/,"Bicicleta ergométrica. Pedale até o visor marcar a distância ou as calorias."]
+];
+const gl=t=>{const g=GL.find(x=>x[0].test(t));return g?g[1]:""};
+const xi=t=>gl(t)?`<span class="xi" data-x="${t}">${t}<i>?</i></span>`:t;
+document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)return;$("exT").textContent=x.dataset.x;$("exD").textContent=gl(x.dataset.x);$("exBg").style.display="flex"});
+$("exBg").onclick=()=>{$("exBg").style.display="none"};
+/* Passo a passo mostrado antes de começar */
+function howTo(){const L=W.lv[lv],N=LR.length,u=W.u?"etapa":"round",U=W.u?"Etapa feita":"Round feito",lst=r=>r.map(([n,t])=>n+" "+(/^[A-Z][a-z]+Erg|^GHD/.test(t)?t:t[0].toLowerCase()+t.slice(1)).replace(/s$/,n===1?"":"s").replace(/^(remo|BikeErg|corrida)/,"de $1")).join(", ");
+  if(W.m==="amrap"){const r=["Faça os exercícios na ordem, de cima para baixo. Acabou a lista, é 1 round."];if(W.adj)r[0]="Use com qualquer treino seu. Uma passada completa pelos exercícios é 1 round.";
+    r.push(L.r11?"Toque em Round feito. O app conta um descanso igual ao tempo que você levou.":L.duo?"Uma pessoa faz o round inteiro enquanto a outra descansa. Toque em Round feito e troquem.":"Toque em Round feito e já comece o próximo.",`O relógio desce de ${W.min}:00. Vale quantos rounds você completar.`);return r}
+  if(W.m)return[`O sino toca e você começa o round. Um round novo começa a cada ${lfmt(W.every)}.`,W.show?"Rounds ímpares usam um circuito e os pares usam o outro. O app mostra qual é o da vez.":W.adj?"Faça o seu treino dentro desse tempo.":"Faça os exercícios na ordem, de cima para baixo.","Acabou? Toque em Round feito. O tempo que sobrar é o seu descanso.",`São ${N} rounds, ${lfmt(W.every*W.n)} no total.`];
+  const r=[],end=`São ${N} ${u}s, sem descanso programado. O relógio só para quando você marca ${W.u?"a última":"o último"}.`;
+  if(W.show&&W.id!=="21159"&&W.id!=="squat10")r.push("Primeiro veja o que tem em cada round. Depois siga a ordem de cima para baixo.","O app mostra a sequência certa durante o treino, inclusive a hora do cardio.");
+  else if(W.view==="seq"||W.id==="squat10")r.push("Cada número é a quantidade de um round.",`Round 1: ${lst(LR[0])}.`,`Round 2: ${lst(LR[1])}. E assim por diante.`);
+  else if(W.id==="21159")r.push("Nos 3 primeiros rounds, faça snatch e caixa: 21, depois 15, depois 9 de cada.","Nos 3 últimos, faça clean & jerk e burpee: 9, depois 15, depois 21 de cada.");
+  else if(W.u)r.push("Siga as etapas na ordem, e os exercícios de cima para baixo.");
+  else if(W.view==="rounds")r.push("Cada round repete o anterior e acrescenta um exercício.");
+  else r.push("Faça os exercícios na ordem, de cima para baixo. Acabou a lista, é 1 round.");
+  r.push(`Terminou ${W.u?"uma etapa":"o round"}? Toque em ${U} e siga direto.`,end);if(L.cap)r.push(`Se chegar a ${L.cap} min, o treino acaba ali.`);return r}
 const lrow=(t,sub,r)=>`<div class="row"><label>${t}${sub?`<small>${sub}</small>`:""}</label>${r||""}</div>`;
 const lcard=(t,h)=>`<div class="card"><h3>${t}</h3>${h}</div>`;
 function ladCfgShow(){const L=W.lv[lv],b=ladBest()[lkey()];LR=W.rounds(lv);let h=`<h2>${W.name}</h2><div class="sub" style="font-size:14px;line-height:1.5;margin-bottom:14px">${W.desc} ${W.m==="amrap"?`Faça o máximo de rounds em ${W.min} min.`:W.m?`Comece um round a cada ${lfmt(W.every)}. O que sobrar é descanso.`:"Termine no menor tempo possível."}</div>`;
+  h+=lcard("Como funciona",'<ol class="how">'+howTo().map(x=>`<li>${x}</li>`).join("")+"</ol>");
   if(W.adj)h+=lcard("Ajuste",W.adj.map(([k,t])=>lrow(t,"",`<div class="step"><button data-a="${k}" data-d="-1">−</button><output>${k==="every"?lfmt(W[k]):k==="min"?W[k]+" min":W[k]}</output><button data-a="${k}" data-d="1">+</button></div>`)).join("")+(W.m==="int"?lrow("Tempo total","",`<b>${lfmt(W.every*W.n)}</b>`):""));else
-  if(W.show)h+=W.show(lv).map(([t,r])=>lcard(t,r.map(([n,x])=>lrow(x,"",`<b style="white-space:nowrap">${n}</b>`)).join(""))).join("");
+  if(W.show)h+=W.show(lv).map(([t,r])=>lcard(t,t==="Siga esta ordem"?'<ol class="how" style="font-size:15px">'+r.map(([n,x])=>`<li><b>${n}</b> ${/^BikeErg|^Remo/.test(x)?"de "+x.replace("Remo","remo"):x}</li>`).join("")+"</ol>":r.map(([n,x])=>lrow(xi(x),"",`<b style="white-space:nowrap">${n}</b>`)).join(""))).join("");
   else if(W.view==="seq")h+=lcard(`${LR.length} rounds`,LR[0].map(([,t],j)=>{const q=LR.map(r=>r[j][0]),n=q.map(x=>parseInt(x)),cal=typeof q[0]==="string"?q[0].replace(/^\d+/,""):"";
-    return lrow(t,n.every(x=>x===n[0])?n[0]+cal+" por round":n.join("-")+cal,`<b style="white-space:nowrap">${n.reduce((x,y)=>x+y)}${cal} no total</b>`)}).join(""));
-  else if(W.view==="same")h+=lcard(W.m==="amrap"?"Em cada round":`Em cada um dos ${LR.length} rounds`,LR[0].map(([n,t])=>lrow(t,"",`<b style="white-space:nowrap">${n}</b>`)).join(""));
-  else h+=LR.map((r,i)=>lcard((W.u||"Round")+" "+(i+1),r.map(([n,t])=>lrow(t,"",`<b style="white-space:nowrap">${n}</b>`)).join(""))).join("");
+    return lrow(xi(t),n.every(x=>x===n[0])?n[0]+cal+" por round":n.join("-")+cal,`<b style="white-space:nowrap">${n.reduce((x,y)=>x+y)}${cal} no total</b>`)}).join(""));
+  else if(W.view==="same")h+=lcard(W.m==="amrap"?"Em cada round":`Em cada um dos ${LR.length} rounds`,LR[0].map(([n,t])=>lrow(xi(t),"",`<b style="white-space:nowrap">${n}</b>`)).join(""));
+  else h+=LR.map((r,i)=>lcard((W.u||"Round")+" "+(i+1),r.map(([n,t])=>lrow(xi(t),"",`<b style="white-space:nowrap">${n}</b>`)).join(""))).join("");
   let c=(W.load||[]).map(x=>lrow(...x)).join("");
   if(W.opt)c+=lrow(W.opt[0],W.opt[1],`<div class="seg" id="ladOpt">${W.opt[2].map((x,i)=>`<button data-v="${i}" class="${i===lv?"on":""}">${x}</button>`).join("")}</div>`);
   if(c)h+=lcard(W.load?"Carga":"Versão",c);
@@ -745,7 +828,7 @@ function xDraw(){
   if(lst==="done")return;
   const L=W.lv[lv];$("ladTop").textContent=A?`ROUND ${lr}${L.duo?" · PESSOA "+(lr%2?1:2):""}`:`ROUND ${lr}/${W.n}`;
   const ex=A?LR[0]:LR[R&&lr<W.n?lr:lr-1],u=ex.some(x=>typeof x[0]==="string");$("ladEx").className=ex.length>3?"sm":"";
-  $("ladEx").innerHTML=(R&&ex.length?'<div class="plabel" style="text-align:center;margin-top:12px">A seguir</div>':"")+ex.map(([n,t])=>`<div class="lx${u?" u":""}"><b class="${typeof n==="string"?"t":""}">${n}</b>${t}</div>`).join("");
+  $("ladEx").innerHTML=(R&&ex.length?'<div class="plabel" style="text-align:center;margin-top:12px">A seguir</div>':"")+ex.map(([n,t])=>`<div class="lx${u?" u":""}"><b class="${typeof n==="string"?"t":""}">${n}</b><span style="flex:1">${xi(t)}</span></div>`).join("");
   $("ladNext").disabled=R;$("ladNext").textContent=R?"Descanso":"Round feito";
   $("ladPause").textContent=lst==="pause"?"Continuar":"Pausar";
   $("ladBack").textContent="Desfazer";$("ladBack").style.visibility=(A?xd.length:R)?"visible":"hidden"}
@@ -777,7 +860,7 @@ function xEnd(){
   else if(ok.length===W.n){const mx=Math.max(...ok),f=(L.sec||[]).find(x=>mx<=x[0]);m=f?f[1]:"Todos os rounds fechados!";if(!b[lkey()]||avg<b[lkey()]){b[lkey()]=avg;nw=true}}
   else m=`Você marcou ${ok.length} de ${W.n} rounds.`;
   if(nw){m+=A?" Novo recorde.":" Nova melhor média.";try{localStorage.setItem("tp_ladder",JSON.stringify(b))}catch(e){}}
-  $("ladTop").textContent="FIM DO TREINO";$("ladClock").textContent=A?ok.length:avg?lfmt(avg):"✓";$("ladMsg").textContent=(A?(ok.length===1?"round completo. ":"rounds completos. "):avg?"média por round. ":"")+m;
+  $("ladTip").style.display="none";$("ladTop").textContent="FIM DO TREINO";$("ladClock").textContent=A?ok.length:avg?lfmt(avg):"✓";$("ladMsg").textContent=(A?(ok.length===1?"round completo. ":"rounds completos. "):avg?"média por round. ":"")+m;
   lres=A?["Resultado",ok.length+(ok.length===1?" round":" rounds")]:avg?[ok.length===W.n?"Média por round":`Média de ${ok.length} de ${W.n} rounds`,lfmt(avg)]:["Tempo total",lfmt(xT())];$("ladImg").style.display="";
   const rows=A?xd:Array.from({length:W.n},(_,i)=>xd[i]);
   $("ladEx").className="";$("ladEx").innerHTML=rows.length?'<div class="card" style="margin-top:12px"><h3>Tempo por round</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding:6px 0 10px;font-size:15px">'+rows.map((x,i)=>`<div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Round ${i+1}</span><b>${x?lfmt(x):"sem marca"}</b></div>`).join("")+"</div></div>":"";
@@ -789,7 +872,7 @@ function ladDraw(){
   if(lst==="done")return;
   $("ladTop").textContent=`${(W.u||"Round").toUpperCase()} ${lr}/${LR.length}`;
   const ex=LR[lr-1],u=ex.some(x=>typeof x[0]==="string");$("ladEx").className=ex.length>3?"sm":"";
-  $("ladEx").innerHTML=ex.map(([n,t])=>`<div class="lx${u?" u":""}"><b class="${typeof n==="string"?"t":""}">${n}</b>${t}</div>`).join("");
+  $("ladEx").innerHTML=ex.map(([n,t])=>`<div class="lx${u?" u":""}"><b class="${typeof n==="string"?"t":""}">${n}</b><span style="flex:1">${xi(t)}</span></div>`).join("");
   $("ladNext").textContent=lr===LR.length?"Terminei!":W.u?"Etapa feita":"Round feito";
   $("ladPause").textContent=lst==="pause"?"Continuar":"Pausar";
   $("ladBack").style.visibility=lr>1?"visible":"hidden"}
@@ -797,6 +880,7 @@ function ladTick(){
   if(lst==="prep"){const r=10-lT();if(r>0){$("ladClock").textContent=Math.ceil(r);$("ladMsg").textContent="Preparar";return}
     lt0+=10000;lst="run";vib(VIB.start);ladDraw()}
   if(lst==="done")return;
+  $("ladTip").style.display=lr===1&&LR[0].length?"":"none";
   if(W.m){xTick();return}
   const t=lT(),L=W.lv[lv];
   if(L.cap&&t>=L.cap*60){ladEnd(true);return}
@@ -814,7 +898,7 @@ function ladEnd(cap){
   else{m=t<L.fire*60?"🔥 Absurdo!":t<L.great*60?"Ótimo tempo!":t<L.goal*60?"Meta batida!":"Treino concluído!";
     const b=ladBest();if(!b[lkey()]||t<b[lkey()]){b[lkey()]=t;m+=" Novo melhor tempo.";try{localStorage.setItem("tp_ladder",JSON.stringify(b))}catch(e){}}}
   lres=cap?["Tempo limite "+lfmt(t),`${lsplit.length} de ${LR.length} ${W.u?"etapas":"rounds"}`]:["Tempo",lfmt(t)];$("ladImg").style.display="";
-  $("ladTop").textContent=cap?"TEMPO ESGOTADO":"FIM DO TREINO";$("ladClock").textContent=lfmt(t);$("ladMsg").textContent=m;
+  $("ladTip").style.display="none";$("ladTop").textContent=cap?"TEMPO ESGOTADO":"FIM DO TREINO";$("ladClock").textContent=lfmt(t);$("ladMsg").textContent=m;
   $("ladEx").className="";$("ladEx").innerHTML='<div class="card" style="margin-top:12px"><h3>Tempo por '+(W.u?"etapa":"round")+'</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding:6px 0 10px;font-size:15px">'+lsplit.map((x,i)=>`<div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">${W.u||"Round"} ${i+1}</span><b>${lfmt(x-(lsplit[i-1]||0))}</b></div>`).join("")+"</div></div>";
   $("ladNext").textContent="De novo";$("ladPause").style.display=$("ladBack").style.display="none";ladDraw()}
 $("ladStart").onclick=ladBegin;
@@ -831,7 +915,7 @@ renderCfg();renderClips();
 /* ---------- ATUALIZAÇÃO AUTOMÁTICA ----------
    Ao publicar mudança, aumente VER aqui, o número em version.json e o CACHE em sw.js.
    Nunca recarrega no meio de um treino nem na tela de resultado. */
-const VER=9;$("ver").textContent="Versão "+VER;
+const VER=10;$("ver").textContent="Versão "+VER;
 async function checkUpdate(){try{
   const r=await fetch("version.json",{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;
   const idle=!running&&$("run").style.display!=="flex"&&["cfg","list"].includes(lst)&&$("story").style.display!=="flex";
