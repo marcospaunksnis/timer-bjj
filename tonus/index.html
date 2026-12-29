@@ -91,6 +91,7 @@ body.tv .ctl button{font-size:1.4vw;padding:1vw}
 <h1>Timer Tonus<small id="aula"></small></h1>
 <div class="row"><button id="tvb">📺 Modo TV</button><button id="mpb">🎵 Pausar música</button><button id="snd">Som: ligado</button></div>
 </header>
+<div id="meses" style="display:flex;gap:8px"></div>
 <select id="dia" style="font:800 16px Nunito;padding:12px;border-radius:12px;border:2px solid #C9A227;background:#1F1F1F;color:#F3EFE4"></select>
 <div class="tabs" id="tabs"></div>
 
@@ -116,7 +117,7 @@ body.tv .ctl button{font-size:1.4vw;padding:1vw}
 <div class="row" style="margin-top:10px"><label><input type="checkbox" id="muson" checked> Tocar músicas</label><label><input type="checkbox" id="muskeep" checked> Música continua quando pausar o tempo</label><label>Volume <input type="range" id="musvol" min="0" max="1" step="0.05" value="0.8"></label></div>
 </details>
 <details><summary>Aula completa</summary><ol id="list"></ol></details>
-<p class="foot">Marcos Paunksnis - Ph.D · Tonus Mooca · Programação de dezembro</p>
+<p class="foot">Marcos Paunksnis - Ph.D · Tonus Mooca · Programação de dezembro e janeiro</p>
 
 <script>
 const C={talk:'#B5AD9F',work:'#9BBB59',rest:'#5E574D',trans:'#8D8579',ch:'#C0504D',cd:'#8eaadb'};
@@ -337,6 +338,194 @@ const ORDER=['upper1','upper2','upper3','upper4','lower1','lower2','lower3','low
 // Calendário Tonus dezembro/2026
 const CAL={1:'upper1',2:'ga1',3:'upper2',4:'lower1',5:'full1',6:'full2',7:'lower2',8:'upper3',9:'ga2',10:'upper4',11:'lower3',12:'full3',13:'full4',14:'lower1',15:'upper2',16:'ga1',17:'upper1',18:'lower4',19:'burn',20:'full1',21:'lower3',22:'upper4',23:'ga2',24:'full6',25:'full2',26:'full4',27:'full3',28:'lower4',29:'upper3',30:'ga1',31:'full5'};
 
+// ================= AULAS DE JANEIRO/2027 (planilha "Janeiro - Tonus Gym 27") =================
+const AJ={
+upper1:{nome:'Upper 1',foco:'Upper Body.',
+ warm:{n:4,on:30,off:10,t:'2 sets (4x) 30"/10"',ex:['InchWorm Push Up','Superman']},
+ blocks:[
+  {t:'series',n:4,work:90,rest:30,m:'On the 90" + rest 30"',label:'Reps do 1º, o resto é máx do 2º',parts:2,tr:30,nx:120,
+   note:'2 partes de 8\'. Cada série dura 2\': 1\'30" para fazer as reps do 1º e no tempo restante o máximo do 2º, depois 30" de rest. 4 séries. Steps fora da Cage.',
+   cols:F(['12 DB Bench Press · supino reto c/ DB','Máx Single DB Skull Crusher · tríceps testa c/ 1 DB'],['12 BB Pronated Row · remada pronada c/ barra','Máx DB Hammer Curl · rosca martelo'])},
+  {t:'fixed',sec:360,m:'tradicional · 3 a 4 séries',label:'Séries de A + B',parts:2,tr:30,nx:120,
+   note:'2 partes de 6\', dois movimentos alternados em cada parte, 3 a 4 séries.',
+   cols:F(['10 DB Front Raise · elevação frontal','10 DB Lateral Raise · elevação lateral'],['10 BB Shoulder Shrug · encolhimento c/ barra','10 DB Reverse Curls · rosca inversa pronada'])}],
+ ch:{t:'every',n:4,rot:true,m:'EMOM 4\'',note:'EMOM de 4\': a cada minuto, o máximo de reps do exercício da vez.',cols:T(['Pogo Burpees','Alternating V-Up','Pogo Burpees','Plank Hold'])}},
+upper2:{nome:'Upper 2',foco:'Upper Body.',
+ warm:{n:6,on:20,off:10,t:'2 sets (6x) 20"/10"',ex:['DB Plank Taps','DB Russian Twist','Knee Push Ups']},
+ blocks:[
+  {t:'hiit',n:12,on:40,off:30,m:'3 sets (12x) 40"/30"',parts:2,tr:60,nx:180,
+   note:'Um bloco só, 2 partes de 14\'. 4 exercícios por parte, 40" ativos por 30" de pausa, alternando os 4. 3 séries de cada.',
+   cols:F(['DB Incline Fly · crucifixo inclinado','Seated Shoulder Press Neutral Grip · desenvolvimento fechado','DB Shoulder Extension · extensão de ombros','Seated DB French Press · tríceps francês c/ 1 DB'],['BB Bent Over Row (supinada) · remada supinada c/ barra','DB Upright Row · remada alta','Supinated DB Front Raise · elevação frontal supinada','DB Alt Bicep Curl · rosca direta alternada'])}],
+ ch:{t:'hiit',n:6,on:30,off:10,m:'3 sets (6x) 30"/10"',note:'3 séries alternando os 2 exercícios: 30" ativos por 10" de pausa para trocar.',cols:T(['Front Raise to Lateral Raise','Mountain Climber'])}},
+upper3:{nome:'Upper 3',foco:'Upper Body.',
+ warm:{n:6,on:20,off:10,t:'3 sets (6x) 20"/10"',ex:['Plank Rotation','Hand Release Push Up']},
+ blocks:[
+  {t:'every',n:9,rot:true,m:'EMOM 9\' · 3 sets',parts:2,tr:30,nx:120,
+   note:'2 partes de 9\' em EMOM: a cada minuto uma série de 10 do exercício da vez, o tempo que sobrar é descanso. 3 voltas nos 3 exercícios.',
+   cols:F(['10 DB Row Neutral Grip · remada neutra','10 DB Reverse Fly · crucifixo inverso','10 Band Tricep Kickback · tríceps coice c/ manopla na Cage'],['10 BB Bench Press · supino reto c/ barra','10 Seated DB Lateral Raise · elevação lateral sentado','10 Seated Alt DB Curl · rosca martelo alternada sentado'])},
+  {t:'every',n:5,rot:false,m:'EMOM 5\'',parts:2,tr:30,nx:120,
+   note:'EMOM de 5\': a cada minuto, as reps do primeiro e no tempo que sobrar o máximo do segundo. Se fadigar, pare e recupere.',
+   cols:F(['10 Banded Row (pronada) · remada c/ band na Cage','Máx Band Shoulder Extension · extensão de ombro c/ band'],['10 Banded Lat Pulldown · pulldown c/ band na Cage','Máx Isometric Front Raise Hold · elevação frontal em ISO c/ 1 DB'])}],
+ ch:{t:'hiit',n:6,on:30,off:10,m:'3 sets (6x) 30"/10"',note:'3 séries alternando os 2 exercícios: 30" ativos por 10" de pausa para trocar.',cols:T(['Burpee','DB Russian Twist'])}},
+upper4:{nome:'Upper 4',foco:'Upper Body.',
+ warm:{n:6,on:20,off:10,t:'2 sets (6x) 20"/10"',ex:['Floor Back Extension','Quadruped Shoulder Tap','Sprawl']},
+ blocks:[
+  {t:'pair',n:5,on:30,rest:30,m:'30"+30" rest 30"',parts:2,tr:30,nx:120,
+   note:'2 partes de 7\'. 30" de cada exercício sem pausa e depois 30" de descanso (conta como 1 série). 5 séries. Lado direito e depois lado esquerdo.',
+   cols:F(['Single Arm Chest Press · lado direito','Single Arm Chest Press · lado esquerdo'],['Single Arm DB Row · lado direito','Single Arm DB Row · lado esquerdo'])},
+  {t:'fixed',sec:420,m:'tradicional · 3 a 5 séries',label:'Séries de A + B',parts:2,tr:30,nx:120,
+   note:'2 partes de 7\', dois movimentos alternados em cada parte, 3 a 5 séries.',
+   cols:F(['10 DB Pullover · pullover c/ DB','10 TRX High Row · remada alta no TRX'],['10 DB Chest Fly · crucifixo reto','10 Seated Tricep Kickback · tríceps coice sentado'])}],
+ ch:{t:'hiit',n:4,on:45,off:15,m:'2 sets (4x) 45"/15"',note:'2 séries alternando os 2 exercícios: 45" de execução e 15" de pausa para trocar.',cols:T(['Sprawl Hammer Curl','Butterfly Sit Up'])}},
+lower1:{nome:'Lower 1',foco:'Lower Body.',
+ warm:{n:4,on:30,off:10,t:'2 sets (4x) 30"/10"',ex:['Pause Squat','Knee Hug + Calf Raise']},
+ blocks:[
+  {t:'hiit',n:6,on:40,off:30,m:'3 sets (6x) 40"/30"',parts:2,tr:30,nx:120,
+   note:'2 partes de 7\'. 40" ativos por 30" de pausa. Floor alterna os dois exercícios; Cage faz só o agachamento, estimulando carga mais elevada. Steps fora da Cage.',
+   cols:F(['Alt Forward Lunge · avanço alternado c/ DB','Alt DB Suitcase Step Up · subida no step c/ 2 DB'],['BB Back Squat · agachamento c/ barra, carga elevada'])},
+  {t:'fixed',sec:420,m:'tradicional · 3 a 5 séries',label:'Séries de A + B',parts:2,tr:30,nx:120,
+   note:'2 partes de 7\', dois exercícios em cada parte, 3 a 5 séries.',
+   cols:F(['20 Incline Single Leg Calf Raise · panturrilha c/ apoio na Cage','10 e/s TRX Pistol Squat · pistol no TRX'],['20 Air Squat · agachamento livre','10 BB Good Morning · bom dia c/ barra'])}],
+ ch:{t:'every',n:4,rot:false,m:'EMOM 4\'',note:'EMOM de 4\': a cada minuto, 10 jump squats e no tempo que sobrar o máximo de sprawl squat.',cols:T(['10 Jump Squat','Máx Sprawl Squat'])}},
+lower2:{nome:'Lower 2',foco:'Lower Body.',
+ warm:{n:4,on:30,off:10,t:'2 sets (4x) 30"/10"',ex:['Bear Crawl Shoulder Taps','BW Alt Lateral Lunge']},
+ blocks:[
+  {t:'hiit',n:12,on:40,off:30,m:'3 sets (12x) 40"/30"',parts:2,tr:60,nx:180,
+   note:'Um bloco só, 2 partes de 14\'. 4 exercícios por parte, 40" ativos por 30" de pausa, alternando os 4. Exija o máximo de amplitude.',
+   cols:F(['DB Goblet Cyclist Squat · calcanhar elevado na anilha','Toes Elevated DB RDL · RDL c/ ponta do pé elevada','Plate Deficit Reverse Lunge · retrocesso saindo da anilha','TRX Hamstring Curl · flexão de pernas no TRX'],['BB Deadlift · terra c/ barra','Split Stance Goblet Good Morning · lado direito','Split Stance Goblet Good Morning · lado esquerdo','Bottom Half Air Squat · agachamento curto'])}],
+ ch:{t:'hiit',n:6,on:30,off:10,m:'3 sets (6x) 30"/10"',note:'3 séries alternando os 2 exercícios: 30" ativos por 10" de pausa para trocar.',cols:T(['Devil Press','Running Plank'])}},
+lower3:{nome:'Lower 3',foco:'Lower Body.',
+ warm:{n:4,on:30,off:10,t:'2 sets (4x) 30"/10"',ex:['Sumo Air Squat','Plank Hip Rotation']},
+ blocks:[
+  {t:'every',n:9,rot:true,m:'EMOM 9\' · 3 sets',parts:2,tr:30,nx:120,
+   note:'2 partes de 9\' em EMOM: a cada minuto uma série do exercício da vez, o tempo que sobrar é descanso. 3 voltas nos 3 exercícios.',
+   cols:F(['8 e/s Static Lunge c/ 2 DB · afundo','10 Narrow DB Hip Thrust · elevação de quadril base fechada','12 DB Front Rack Box Squat · agachamento sentando no step'],['8 e/s BB Forward Lunge · avanço c/ barra','10 BW Forward Lunge · avanço c/ peso corporal','12 e/s Standing Band Abduction · abdução c/ band'])},
+  {t:'hiit',n:6,on:30,off:20,m:'3 sets (6x) 30"/20"',parts:2,tr:30,nx:120,
+   note:'6 tiros de 30" ativos por 20" de pausa, um exercício por estação. Floor: alternar os lados. Cage: carga baixa e movimento explosivo.',
+   cols:F(['Goblet Squat to Reverse Lunge · agachamento + retrocesso, alternando os lados'],['BB Back Squat to Calf Raise · carga baixa, explosivo'])}],
+ ch:{t:'fixed',sec:240,m:'Giant Set 4\'',label:'100 reps no menor tempo',note:'Giant Set de 4\': completar 100 reps de um exercício, divididas como quiser. Abrir a 1ª série com o máximo de reps e fechar o resto no menor número de séries.',cols:T(['100x Plate Pop Squat'])}},
+lower4:{nome:'Lower 4',foco:'Lower Body.',
+ warm:{n:6,on:20,off:10,t:'2 sets (6x) 20"/10"',ex:['Prisoner Good Morning','Air Squat','Tuck Up']},
+ blocks:[
+  {t:'fixed',sec:480,m:'tradicional · 3 a 5 séries',label:'Séries de A + B',parts:2,tr:30,nx:120,
+   note:'2 partes de 8\', dois exercícios em cada parte, 3 a 5 séries. Floor: fazer primeiro um lado e depois o outro.',
+   cols:F(['8 e/s DB Step Down · descida do step c/ 2 DB','10 DB Sumo RDL · RDL base sumô c/ 2 DB'],['8 e/s BB Static Lunge · afundo c/ barra','20" e/s Side Plank Hip Dip · prancha lateral c/ quadril'])},
+  {t:'series',n:3,work:90,rest:30,m:'On the 90" + rest 30"',label:'Reps do 1º, o resto é máx do 2º',parts:2,tr:30,nx:120,
+   note:'2 partes de 6\'. Cada série dura 2\': 1\'30" para fazer as reps do 1º e no tempo restante o máximo do 2º, depois 30" de descanso. 3 séries.',
+   cols:F(['12 Dual DB Sumo Deadlift · terra sumô c/ 2 DB','Máx Band Resisted Wall Squat Hold · ISO c/ band na Cage'],['10 BB Back Squat · agachamento c/ barra','Máx Isometric Goblet Squat · ISO c/ 1 DB'])}],
+ ch:{t:'hiit',n:4,on:45,off:15,m:'2 sets (4x) 45"/15"',note:'2 séries alternando os 2 exercícios: 45" de execução e 15" de pausa para trocar.',cols:T(['Dual DB Sprawl','Jumping Jacks'])}},
+ga1:{nome:'Glutes & Abs 1',foco:'Glúteos e abdômen.',
+ warm:{n:6,on:20,off:10,t:'2 sets (6x) 20"/10"',ex:['Cat Cow','Plank Hold','BW Hip Thrust']},
+ blocks:[
+  {t:'pair',n:5,on:30,rest:30,m:'30"+30" rest 30"',parts:2,tr:30,nx:120,
+   note:'2 partes de 7\'. 30" de cada exercício e 30" de descanso (conta como 1 série). 5 séries. Lado esquerdo e depois lado direito.',
+   cols:F(['DB Bulgarian Split Squat · lado esquerdo','DB Bulgarian Split Squat · lado direito'],['DB Reverse Lunge · lado esquerdo','DB Reverse Lunge · lado direito'])},
+  {t:'pair',n:5,on:30,rest:30,m:'30"+30" rest 30"',parts:2,tr:30,nx:120,
+   note:'2 partes de 7\'. 30" de cada exercício e 30" de descanso. 5 séries. Floor: usar o mesmo peso nos dois exercícios.',
+   cols:F(['DB Hip Thrust · elevação de quadril','DB Hip Thrust Pulses · insistida, mesmo peso'],['TRX Sit Up · abdominal c/ pernas no TRX','TRX Reverse Plank · prancha inversa no TRX'])}],
+ ch:{t:'hiit',n:6,on:30,off:10,m:'3 sets (6x) 30"/10"',note:'3 séries alternando os 2 exercícios: 30" ativos por 10" de pausa para trocar.',cols:T(['Crossbody Mountain Climber','Squat Jump'])}},
+ga2:{nome:'Glutes & Abs 2',foco:'Glúteos e abdômen.',
+ warm:{n:6,on:20,off:10,t:'2 sets (6x) 20"/10"',ex:['Forearm Pike-Ups','Floor Hip Thrust','Bodyweight Pulse Squats']},
+ blocks:[
+  {t:'series',n:4,work:90,rest:30,m:'On the 90" + rest 30"',label:'Reps do 1º, o resto é máx do 2º',parts:2,tr:30,nx:120,
+   note:'2 partes de 8\'. Cada série dura 2\': 1\'30" para as reps do 1º e no tempo restante o máximo do 2º, depois 30" de rest. 4 séries. Steps com a ponta dentro da Cage. Mini band: 2 passos para cada lado = 1 rep.',
+   cols:F(['12 DB Sumo Squat · agachamento sumô c/ DB','Máx Mini Band Lateral Steps · passada lateral em ISO'],['12 BB Hip Thrust · elevação de quadril c/ barra','Máx V-Ups Bench Assisted · remador em cima do step'])},
+  {t:'series',n:3,work:90,rest:30,m:'On the 90" + rest 30"',label:'Reps do 1º e 2º, o resto é máx do 3º',parts:2,tr:30,nx:120,
+   note:'2 partes de 6\'. Cada série dura 2\': 1\'30" para as reps do 1º e do 2º e no tempo restante o máximo do 3º, depois 30" de rest. 3 séries. Cage: drop-set no RDL. Steps fora da Cage.',
+   cols:F(['10 DB Butterfly Sit Up · abdominal borboleta c/ DB','10 Weighted Reverse Crunch · abdominal infra c/ DB','Máx DB Russian Twist · rotação de tronco c/ 1 DB'],['10 DB Romanian Deadlift · RDL c/ 2 DB','10 DB RDL drop-set · mesmo movimento, carga menor','Máx BW Isometric Squat Hold · agachamento em ISO'])}],
+ ch:{t:'hiit',n:8,on:20,off:10,m:'2 sets (8x) 20"/10"',note:'Máximo de reps em 20" por 10" de pausa, 2 séries passando pelos 4 exercícios.',cols:T(['Frogger','Side Plank Hip Dip','Frogger','Side Plank Hip Dip'])}},
+full1:{nome:'Full 1',foco:'Full Body.',
+ warm:{n:9,on:30,off:10,t:'3 sets (9x) 30"/10"',ex:['Scapular Push Up','Alternating Side Planks','Frogger']},
+ blocks:[
+  {t:'hiit',n:12,on:40,off:30,m:'3 sets (12x) 40"/30"',parts:2,tr:30,nx:120,
+   note:'Um bloco só, 2 partes de 14\'. 4 exercícios por parte, 40" ativos por 30" de pausa, alternando os 4. 3 séries de cada.',
+   cols:F(['Landmine Squat · agachamento c/ barra no pivô','Landmine Calf Raise · panturrilha c/ barra no pivô','DB Bench Press · supino reto c/ DB no step','Landmine Row · remada c/ barra no landmine'],['Iso DB Front Squat · agachamento ISO c/ 2 DB','DB French Press · tríceps francês c/ 1 DB','Bicep Curl to Lateral Raise · rosca + elevação lateral','DB Reverse Fly · crucifixo inverso'])}],
+ ch:{t:'hiit',n:4,on:45,off:15,m:'2 sets (4x) 45"/15"',note:'2 séries alternando os 2 exercícios: 45" de execução e 15" de pausa para trocar.',cols:T(['Dual DB Sprawl','Jumping Jacks'])}},
+full2:{nome:'Full 2',foco:'Full Body.',
+ warm:{n:6,on:25,off:10,t:'3 sets (6x) 25"/10"',ex:['Sprawl to Jumping Jacks','Walkout + Push Up']},
+ blocks:[
+  {t:'hiit',n:5,on:40,off:20,m:'5 sets 40"/20"',parts:2,tr:30,nx:60,
+   note:'5 séries de 40" ativos por 20" de pausa, um exercício por parte (5\'). Step ao lado de dentro da Cage.',
+   cols:F(['Thruster · agachamento + desenvolvimento c/ DB'],['DB Bent Over Row (semi pronada) · remada curvada'])},
+  {t:'hiit',n:6,on:30,off:15,m:'6 sets 30"/15"',parts:2,tr:30,nx:60,
+   note:'6 séries de 30" ativos por 15" de pausa, um exercício por parte. Alternar a base entre as séries.',
+   cols:F(['Goblet B-Stance Squat · agachamento base anteroposterior'],['B-Stance DB Good Morning · bom dia base anteroposterior'])},
+  {t:'hiit',n:6,on:30,off:15,m:'6 sets 30"/15"',parts:2,tr:30,nx:120,
+   note:'6 séries de 30" ativos por 15" de pausa, um exercício por parte.',
+   cols:F(['Seated DB Row (neutra) · remada sentado no step'],['Dual DB Snatch · snatch c/ 2 DB'])}],
+ ch:{t:'hiit',n:6,on:30,off:10,m:'3 sets (6x) 30"/10"',note:'3 séries alternando os 2 exercícios: 30" ativos por 10" de pausa para trocar.',cols:T(['High Flutter Kicks','Bottom Burpee'])}},
+full3:{nome:'Full 3',foco:'Full Body.',
+ warm:{n:4,on:35,off:10,t:'2 sets (4x) 35"/10"',ex:['Bodyweight Man Makers','Tuck-up']},
+ blocks:[
+  {t:'hiit',n:8,on:40,off:20,m:'4 sets (8x) 40"/20"',parts:2,tr:30,nx:120,
+   note:'2 partes de 8\'. 40" ativos por 20" de pausa, alternando 2 exercícios. Lunge: alternar os lados entre as séries.',
+   cols:F(['DB Bench Press (pronada) · supino reto c/ DB','Single Arm DB Forward + Reverse Lunge · avanço + retrocesso c/ 1 DB'],['BB Deadlift · terra c/ barra','Isometric Plank · prancha baixa ISO'])},
+  {t:'hiit',n:8,on:30,off:20,m:'4 sets (8x) 30"/20"',parts:2,tr:30,nx:120,
+   note:'2 partes de 6\'. 30" ativos por 20" de pausa. Cage: retrocesso com déficit, perna direita e depois esquerda.',
+   cols:F(['TRX Pronated Row · remada pronada no TRX','Seated DB Curl to Press · rosca + desenvolvimento sentado'],['DB Deficit Reverse Lunge · perna direita','DB Deficit Reverse Lunge · perna esquerda'])}],
+ ch:{t:'hiit',n:4,on:45,off:15,m:'2 sets (4x) 45"/15"',note:'2 séries alternando os 2 exercícios: 45" de execução e 15" de pausa para trocar.',cols:T(['Plank to Push-up','DB Sit-up to Press'])}},
+full4:{nome:'Full 4',foco:'Full Body.',
+ warm:{n:6,on:20,off:10,t:'3 sets (6x) 20"/10"',ex:['Prisoner Squat','Plank Toe Touch']},
+ blocks:[
+  {t:'hiit',n:6,on:40,off:20,m:'3 sets (6x) 40"/20"',parts:2,tr:30,nx:120,
+   note:'2 partes de 6\'. 40" ativos por 20" de pausa, alternando 2 exercícios. Carga MODERADA, que o aluno aguente os 40". MMSS fora da Cage, MMII dentro da Cage.',
+   cols:F(['DB Chest Press Pulse · supino c/ DB e insistência','DB Shoulder Front Raise · elevação frontal c/ DB'],['BB Stiff Pulse · stiff c/ insistência','Banded Squat Abduction Pulse · agachamento ISO c/ abdução na mini band'])},
+  {t:'fixed',sec:480,m:'tradicional · 3 a 5 séries',label:'Séries de A + B',parts:2,tr:30,nx:120,
+   note:'2 partes de 8\'. 3 a 5 séries. Incentivar carga PESADA no 1º exercício de cada parte. MMSS fora da Cage, MMII dentro da Cage.',
+   cols:F(['8 e/l DB Single Bent Over Row · remada serrote c/ apoio no step (PESADO)','8 Standing Dual DB Arnold Press · desenvolvimento Arnold em pé'],['8 Goblet Squat Pulse · agachamento c/ 1 DB e insistência (PESADO)','30" Isometric Goblet Squat · agachamento ISO c/ DB'])}],
+ ch:{t:'hiit',n:6,on:30,off:10,m:'3 sets (6x) 30"/10"',note:'3 séries alternando os 2 exercícios: 30" ativos por 10" de pausa para trocar.',cols:T(['Jump Squat','Devil Press'])}},
+full5:{nome:'Full 5',foco:'Full Body.',
+ warm:{sec:240,t:'3 sets · 5 reps de cada',ex:['5 Plate Shoulder Press','5 Plate OH Squat','5 Plate Squat Press Out']},
+ blocks:[
+  {t:'fixed',sec:360,m:'tradicional · 3 a 5 séries',label:'Séries de A + B',parts:2,tr:30,nx:120,
+   note:'2 partes de 6\', 2 movimentos alternados, 3 a 5 séries. Ênfase em MMSS + core no Floor e MMII na Cage. Renegade Row: mão de apoio no chão, sem DB. Búlgaro no TRX: pode usar DB para mais intensidade e a barra no suporte para apoio se precisar.',
+   cols:F(['8 e/l Renegade Row · prancha c/ remada fechada','8 DB Hammer Curl + Shoulder Press · martelo + desenvolvimento fechado'],['8 BB Sumo Back Squat · agachamento sumô c/ barra','8 e/l TRX Bulgarian Split Squat · búlgaro no TRX'])},
+  {t:'hiit',n:8,on:40,off:20,m:'4 sets (8x) 40"/20"',parts:2,tr:30,nx:120,
+   note:'2 partes de 8\'. 40" ativos por 20" de pausa e transição, alternando 2 movimentos. Ênfase em MMSS no Floor e MMII na Cage. Stiff pés elevados: usar anilha de 10 ou 15.',
+   cols:F(['Front Raise to Lateral Raise · elevação lateral + frontal','DB Tricep Kickback · tríceps coice c/ 2 DB'],['Goblet Squat Pulse · agachamento c/ DB insistido','Toes Elevated DB Stiff · stiff pés elevados'])}],
+ ch:{t:'hiit',n:6,on:30,off:15,m:'3 sets (6x) 30"/15"',note:'3 séries alternando os 2 exercícios: 30" ativos por 15" de pausa para trocar.',cols:T(['Split Jump','Plate Russian Twist'])}},
+full6:{nome:'Full 6',foco:'Full Body.',
+ warm:{n:6,on:20,off:10,t:'3 sets (6x) 20"/10"',ex:['Squat DB Press Out','Plank Row to Push-up']},
+ blocks:[
+  {t:'fixed',sec:420,m:'tradicional · 3 a 5 séries',label:'Séries de A + B',parts:2,tr:30,nx:120,
+   note:'2 partes de 7\', 2 exercícios por parte, 3 a 5 séries. Steps fora da Cage.',
+   cols:F(['10 DB Upright Row to Press · remada alta + desenvolvimento aberto','8 e/l DB Single Leg Step Down · descida lateral no step c/ 1 DB'],['10 DB Shoulder Extensions · extensão de ombro c/ DB','8 DB Sumo Squat to Bicep Curl · agachamento sumô + bíceps'])},
+  {t:'hiit',n:8,on:35,off:25,m:'4 sets (8x) 35"/25"',parts:2,tr:30,nx:120,
+   note:'2 partes de 7\'. 35" ativos por 25" de pausa, alternando 2 exercícios. 4 séries de cada.',
+   cols:F(['Close Grip DB Bench Press · supino fechado no step','Goblet Box Squat · agachamento sentando no step'],['Alt Reverse Lunge with Lateral Raise · retrocesso c/ elevação lateral','DB Glute Bridge · elevação pélvica c/ DB'])}],
+ ch:{t:'hiit',n:6,on:30,off:10,m:'3 sets (6x) 30"/10"',note:'3 séries alternando os 2 exercícios: 30" ativos por 10" de pausa para trocar.',cols:T(['Push Up with Shoulder Tap','Flutter Kicks'])}},
+full7:{nome:'Full 7',foco:'Full Body. Aula de feriado regional.',
+ warm:{n:4,on:30,off:10,t:'2 sets (4x) 30"/10"',ex:['DB Goblet Squat Iso Press Out','V Up Iso Hold']},
+ blocks:[
+  {t:'every',n:5,rot:false,m:'EMOM 5\'',parts:2,tr:30,nx:120,
+   note:'2 partes de 5\'. A cada 1\': completar as reps do 1º exercício e no tempo restante o máximo do 2º. Recomeçar no minuto seguinte, sem pausa.',
+   cols:F(['10 Dual DB Box Thruster · agachamento + desenvolvimento sentando no step','Máx Push Up · flexão de braço'],['10 BB Squat Sumo · agachamento sumô c/ barra','Máx DB Hang Power Clean'])},
+  {t:'series',n:4,work:90,rest:30,m:'On the 90" + rest 30"',label:'Reps do 1º, o resto é máx do 2º',parts:2,tr:30,nx:120,
+   note:'2 partes de 8\'. Cada série dura 2\': 1\'30" para as reps do 1º e no tempo restante o máximo do 2º, depois 30" de rest. 4 séries.',
+   cols:F(['15 DB Bench Squat Jump · agachamento c/ salto c/ DB no step','Máx TRX Row Supinated · remada supinada no TRX'],['10 e/l Dual DB Static Lunge · afundo c/ DB','Máx DB Upright Row to Press · remada alta + desenvolvimento aberto'])}],
+ ch:{t:'hiit',n:6,on:30,off:10,m:'3 sets (6x) 30"/10"',note:'3 séries alternando os 2 exercícios: 30" ativos por 10" de pausa para trocar.',cols:T(['Dynamic Plank','Devil Press'])}},
+detox:{nome:'Detox Burn',foco:'Aula especial: estímulo de força e metabólico.',
+ warm:{n:6,on:30,off:10,t:'2 sets (6x) 30"/10"',ex:['Hand Release Push-up','Alt Single Leg Toe Touch','Alt V-up']},
+ blocks:[
+  {t:'fixed',sec:480,m:'tradicional · 4 a 6 séries',label:'Séries de A + B',parts:2,tr:30,nx:120,
+   note:'2 partes de 8\', 2 exercícios alternados, 4 a 6 séries. Steps fora da Cage.',
+   cols:F(['20 Seesaw DB Bench Press (pegada fechada) · supino gangorra c/ DB','8 Dual DB Snatch · arranco c/ 2 DB'],['8 BB Sumo Deadlift High Pull · terra sumô + puxada alta','6 e/l Single Arm DB Lunge to Shoulder Press · afundo + desenvolvimento unilateral'])},
+  {t:'hiit',n:12,on:40,off:20,m:'6 sets (12x) 40"/20"',parts:1,tr:30,nx:120,
+   note:'Uma parte só de 12\', todos juntos, alternando os 2 exercícios: 40" ativos por 20" de pausa.',
+   cols:T(['DB Burpee to Reverse Lunge · burpee + retrocesso c/ DBs','Jack Floor Touch · polichinelo tocando no chão'])}],
+ ch:{t:'fixed',sec:240,m:'AMRAP 4\'',label:'Máximo de rounds',note:'AMRAP de 4\': o maior número de rounds possível dos 2 exercícios.',cols:T(['10 DB Table Top Crunch · flexão de tronco c/ pernas a 90°','5 Toes to DB · pé na direção do DB'])}}
+};
+Object.entries(AJ).forEach(([k,v])=>AULAS['j_'+k]=v);
+const MES={
+ dez:{y:2026,m:11,nome:'Dezembro 2026',ORDER,CAL,TRI},
+ jan:{y:2027,m:0,nome:'Janeiro 2027',ORDER:['upper1','upper2','upper3','upper4','lower1','lower2','lower3','lower4','ga1','ga2','full1','full2','full3','full4','full5','full6','full7','detox'].map(k=>'j_'+k),
+  CAL:Object.fromEntries(Object.entries({1:'full6',2:'full4',3:'full5',4:'lower1',5:'upper1',6:'ga1',7:'upper2',8:'lower2',9:'detox',10:'full1',11:'lower3',12:'upper3',13:'ga2',14:'upper4',15:'lower4',16:'full2',17:'full3',18:'lower2',19:'upper2',20:'ga1',21:'upper1',22:'lower1',23:'full1',24:'full4',25:'lower4',26:'upper4',27:'ga2',28:'upper3',29:'lower3',30:'full3',31:'full2'}).map(([d,k])=>[d,'j_'+k])),
+  TRI:{1:'MAR/TONUS/01',2:'DEZ/TONUS/C',3:'MAR/TONUS/02',4:'MAR/TONUS/A',5:'MAR/TONUS/03',6:'MAR/TONUS/B',7:'DEZ/TONUS/D',8:'MAR/TONUS/04',9:'JAN/TONUS/01 2027',10:'MAR/TONUS/C',11:'SET/TONUS/01',12:'SET/TONUS/A',13:'JAN/TONUS/01 2027',14:'SET/TONUS/02',15:'SET/TONUS/B',16:'JAN/TONUS/02 2027',17:'SET/TONUS/03',18:'SET/TONUS/C',19:'SET/TONUS/04',20:'JAN/TONUS/A 2027',21:'JAN/TONUS/02 2027',22:'AGO/TONUS/01',23:'JAN/TONUS/03 2027',24:'AGO/TONUS/A',25:'SET/TONUS/D',26:'AGO/TONUS/02',27:'JAN/TONUS/03 2027',28:'AGO/TONUS/03',29:'JAN/TONUS/B 2027',30:'JAN/TONUS/04 2027',31:'MAR/TONUS/D'}}
+};
+const now=new Date(),todayKey=now.toISOString().slice(0,10);
+let MK=Object.keys(MES).find(k=>MES[k].y===now.getFullYear()&&MES[k].m===now.getMonth())||(now<new Date(2026,11,1)?'dez':'jan'),MS=MES[MK];
+const isToday=()=>now.getFullYear()===MS.y&&now.getMonth()===MS.m;
+
 function segs(b,type,blk){
  const a=[],cols=Object.values(b.cols),k=Math.max(...cols.map(c=>c.length));
  if(b.t==='hiit'){for(let i=0;i<b.n;i++){a.push(S(type,blk,k>1?`Exercício ${L[i%k]}`:'Máximo de reps',b.on,{hi:i%k,set:`Tiro ${i+1}/${b.n}`}));a.push(S('rest',blk,'Pausa / troca',b.off,{hn:(i+1)%k,set:`Tiro ${i+1}/${b.n}`}))}}
@@ -347,9 +536,10 @@ function segs(b,type,blk){
  return a;
 }
 function make(id){
- const c=AULAS[id],a=[],w=c.warm,wd=w.n*(w.on+w.off);
+ const c=AULAS[id],a=[],w=c.warm,wd=w.sec||w.n*(w.on+w.off);
  a.push(S('talk','Abertura','Apresentação inicial',Math.max(60,420-wd),{note:`“Olá, meu nome é Marcos, bem-vindos à aula de ${c.nome} aqui na Tonus Mooca!” ${c.foco} Dupla Floor e Cage, treino no quadro. Pergunte sobre dores ou restrições.`}));
- for(let i=0;i<w.n;i++){a.push(S('work',`Warm-up · ${w.t}`,w.ex[i%w.ex.length],w.on,{hi:i%w.ex.length,set:`Tiro ${i+1}/${w.n}`}));a.push(S('rest',`Warm-up · ${w.t}`,'Troca',w.off,{hn:(i+1)%w.ex.length}))}
+ if(w.sec)a.push(S('work',`Warm-up · ${w.t}`,'Séries de reps',w.sec,{hi:'all',set:w.t}));
+ else for(let i=0;i<w.n;i++){a.push(S('work',`Warm-up · ${w.t}`,w.ex[i%w.ex.length],w.on,{hi:i%w.ex.length,set:`Tiro ${i+1}/${w.n}`}));a.push(S('rest',`Warm-up · ${w.t}`,'Troca',w.off,{hn:(i+1)%w.ex.length}))}
  a.push(S('talk','Bloco 1','Explicação do Bloco 1',120,{note:c.blocks[0].note}));
  c.blocks.forEach((b,bi)=>{
   for(let p=1;p<=b.parts;p++){
@@ -377,7 +567,7 @@ function renderBoard(s){
  el.hidden=false;
  const state=s.type==='talk'?'Explicação':s.type==='rest'?'Descanso: próximo em tracejado':s.type==='trans'?'Troca de estação':'Agora: aceso';
  el.innerHTML=`<div class="bh"><span>${b.t}</span><span>${state}</span></div><div class="cols">`+b.cols.map(([st,items])=>`<div class="col"><span class="ct" style="background:${CC[st]}">${st}</span>`+items.map((t,i)=>{
-   const on=(s.hi==='all'||s.hi===i)&&s.type!=='rest'&&s.type!=='trans'&&s.type!=='talk';
+   const on=(s.hi==='all'||s.hi===i||items.length===1)&&s.type!=='rest'&&s.type!=='trans'&&s.type!=='talk';
    const nx=!on&&(s.hn===i)&&!(seq[idx+1]&&seq[idx+1].type==='trans');
    const [en,pt]=t.split(' · ');
    return `<div class="it${on?' on':''}${nx?' nx':''}"><span class="l">${L[i]}</span><span>${en}${pt?`<small>${pt}</small>`:''}</span></div>`}).join('')+'</div>').join('')+'</div>';
@@ -396,10 +586,10 @@ function renderWarn(s){
 }
 // sem descanso antes de troca de estação ou de explicação: termina a última série e já entra a troca
 const trim=q=>q.filter((s,i)=>!(s.type==='rest'&&q[i+1]&&(q[i+1].type==='trans'||q[i+1].type==='talk'||q[i+1].type==='cd')));
-const P={},BOARDS={};ORDER.forEach(id=>{P[id]=trim(make(id));BOARDS[id]=boards(id)});
-const now=new Date(),todayKey=now.toISOString().slice(0,10),todayId=(now.getFullYear()===2026&&now.getMonth()===11)?CAL[now.getDate()]:null;
-let cur=todayId||'upper1',seq=P[cur],idx=0,left=seq[0].sec,running=false,last=0,sound=true,ac=null,wake=null,sil=null,pre=0;
-try{const s=localStorage.getItem('tonusTimerDez');if(s){const o=JSON.parse(s);if(P[o.p]&&(o.d===todayKey||!todayId)){cur=o.p;seq=P[cur];idx=Math.min(o.i||0,seq.length-1);left=seq[idx].sec}}}catch(e){}
+const P={},BOARDS={};Object.keys(AULAS).forEach(id=>{P[id]=trim(make(id));BOARDS[id]=boards(id)});
+let todayId=isToday()?MS.CAL[now.getDate()]:null;
+let cur=todayId||MS.ORDER[0],seq=P[cur],idx=0,left=seq[0].sec,running=false,last=0,sound=true,ac=null,wake=null,sil=null,pre=0;
+try{const s=localStorage.getItem('tonusTimerDez');if(s){const o=JSON.parse(s);if(P[o.p]&&(o.d===todayKey||!todayId)&&(!o.m||o.m===MK)){cur=o.p;seq=P[cur];idx=Math.min(o.i||0,seq.length-1);left=seq[idx].sec}}}catch(e){}
 function silentWav(){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 function unlock(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();if(navigator.audioSession)navigator.audioSession.type='playback';if(!sil){sil=new Audio(silentWav());sil.loop=true;sil.setAttribute('playsinline','')}sil.play().catch(()=>{});if(typeof graph==='function')graph()}catch(e){}}
 document.addEventListener('pointerdown',unlock);
@@ -408,7 +598,7 @@ const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStar
 const total=()=>seq.reduce((t,s)=>t+s.sec,0);
 const done=()=>seq.slice(0,idx).reduce((t,s)=>t+s.sec,0)+(seq[idx].sec-left);
 function beep(f=880,d=.15,v=.25){if(!sound||!ac)return;v=Math.min(1,v*2.6);try{if(ac.state!=='running')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';g.gain.value=v;o.connect(g);g.connect(ac.destination);const t=ac.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
-function save(){try{localStorage.setItem('tonusTimerDez',JSON.stringify({p:cur,i:idx,d:todayKey}))}catch(e){}}
+function save(){try{localStorage.setItem('tonusTimerDez',JSON.stringify({p:cur,i:idx,d:todayKey,m:MK}))}catch(e){}}
 function render(){
  const s=seq[idx],col=C[s.type];
  document.documentElement.style.setProperty('--seg',col);
@@ -435,20 +625,25 @@ function build(){
  let acc=0;$('list').innerHTML=seq.map((s,i)=>{const st=fmt(acc);acc+=s.sec;return `<li><span class="dot" style="background:${C[s.type]}"></span><span>${st}</span><span>${s.name}${s.set?' · '+s.set:''}</span><span class="d">${fmt(s.sec)}</span></li>`}).join('');
  [...$('list').children].forEach((e,i)=>e.onclick=()=>go(i));
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.p===cur));
- $('aula').textContent=AULAS[cur].nome+' · '+(curDay?dl(String(curDay).padStart(2,'0'))+(curDay===todayD?' (hoje)':'')+' · 🎵 '+TRI[curDay]:'feriados estaduais');
+ $('aula').textContent=AULAS[cur].nome+' · '+(curDay?dl(String(curDay).padStart(2,'0'))+(curDay===todayD?' (hoje)':'')+' · 🎵 '+MS.TRI[curDay]:'feriados');
  loadSlots();
  render();
 }
-const DIAS={};Object.entries(CAL).forEach(([d,id])=>(DIAS[id]=DIAS[id]||[]).push(String(d).padStart(2,'0')));
-const SEM=['dom','seg','ter','qua','qui','sex','sáb'],dl=d=>`${SEM[new Date(2026,11,+d).getDay()]} ${d}/12`;
-$('tabs').innerHTML=ORDER.map(id=>`<button class="tab${id===todayId?' today':''}" data-p="${id}">${AULAS[id].nome}<small>${DIAS[id]?DIAS[id].join(' · ')+'/12':'feriados'}</small></button>`).join('');
-$('dia').innerHTML='<option value="">📅 Escolher pelo dia</option>'+Object.entries(CAL).map(([d,id])=>`<option value="${d}">${dl(String(d).padStart(2,'0'))} · ${AULAS[id].nome}${id===todayId&&+d===now.getDate()?' (hoje)':''}</option>`).join('');
-$('dia').onchange=e=>{const d=+e.target.value;e.target.value='';if(d){forceDay=d;const id=CAL[d];if(id===cur){curDay=d;forceDay=null;build()}else{const b=document.querySelector(`.tab[data-p="${id}"]`);b&&b.click()}}};
+const SEM=['dom','seg','ter','qua','qui','sex','sáb'],mm=()=>String(MS.m+1).padStart(2,'0'),dl=d=>`${SEM[new Date(MS.y,MS.m,+d).getDay()]} ${d}/${mm()}`;
+function renderMonth(){
+ const DIAS={};Object.entries(MS.CAL).forEach(([d,id])=>(DIAS[id]=DIAS[id]||[]).push(String(d).padStart(2,'0')));
+ $('meses').innerHTML=Object.entries(MES).map(([k,v])=>`<button type="button" data-m="${k}" style="flex:1;font:800 15px Nunito;padding:10px;border-radius:12px;border:2px solid #C9A227;background:${k===MK?'#C9A227':'transparent'};color:${k===MK?'#1A1A1A':'#F3EFE4'}">${v.nome}</button>`).join('');
+ document.querySelectorAll('#meses [data-m]').forEach(b=>b.onclick=()=>{if(b.dataset.m===MK)return;MK=b.dataset.m;MS=MES[MK];todayId=isToday()?MS.CAL[now.getDate()]:null;todayD=isToday()?now.getDate():null;running=false;pre=0;relWake();cur=todayId||MS.ORDER[0];curDay=pickDay(cur);seq=P[cur];idx=0;left=seq[0].sec;save();renderMonth();build()});
+ $('tabs').innerHTML=MS.ORDER.map(id=>`<button class="tab${id===todayId?' today':''}" data-p="${id}">${AULAS[id].nome}<small>${DIAS[id]?DIAS[id].join(' · ')+'/'+mm():'feriados'}</small></button>`).join('');
+ $('dia').innerHTML='<option value="">📅 Escolher pelo dia</option>'+Object.entries(MS.CAL).map(([d,id])=>`<option value="${d}">${dl(String(d).padStart(2,'0'))} · ${AULAS[id].nome}${id===todayId&&+d===now.getDate()?' (hoje)':''}</option>`).join('');
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.p===cur)return;running=false;pre=0;relWake();cur=b.dataset.p;curDay=forceDay||pickDay(cur);forceDay=null;seq=P[cur];idx=0;left=seq[0].sec;save();build()});
+}
+$('dia').onchange=e=>{const d=+e.target.value;e.target.value='';if(d){forceDay=d;const id=MS.CAL[d];if(id===cur){curDay=d;forceDay=null;build()}else{const b=document.querySelector(`.tab[data-p="${id}"]`);b&&b.click()}}};
 // ---------- músicas (arquivos do próprio aparelho, IndexedDB) ----------
 let musKeep=true,musHold=false,musStarted=false;
 let curDay=null,forceDay=null,musOn=true,SRC={},slotNow=null,pos={},slotsCode=null;
-const todayD=(now.getFullYear()===2026&&now.getMonth()===11)?now.getDate():null;
-function pickDay(id){const ds=Object.keys(CAL).map(Number).filter(d=>CAL[d]===id);return ds.find(d=>d>=(todayD||1))||ds[0]||null}
+let todayD=isToday()?now.getDate():null;
+function pickDay(id){const ds=Object.keys(MS.CAL).map(Number).filter(d=>MS.CAL[d]===id);return ds.find(d=>d>=(todayD||1))||ds[0]||null}
 curDay=pickDay(cur);
 const PL=[0,1].map(()=>{const el=new Audio();el.setAttribute('playsinline','');el.preload='auto';el.volume=.8;return {el,g:null,v:1}});
 let cp=0,mus=PL[0].el,MV=.8,mg=null,graphOK=false;const FADE=5;
@@ -469,12 +664,12 @@ async function dbGet(k){const d=await DB;if(!d)return null;return new Promise(r=
 async function dbPut(k,v){const d=await DB;if(!d)return false;return new Promise(r=>{try{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})}
 const SLOTS=[['main','Trilha principal (aula)'],['ch','DESAFIO'],['cd','ALONGAMENTO']];
 async function loadSlots(force){
- const code=curDay?TRI[curDay]:null;$('tri').textContent=code?'· '+code:'';
+ const code=curDay?MS.TRI[curDay]:null;$('tri').textContent=code?'· '+code:'';
  if(code===slotsCode&&!force)return;slotsCode=code;
  Object.values(SRC).forEach(u=>u&&URL.revokeObjectURL(u));SRC={};pos={};slotNow=null;lastAuto='-';lastInd='-';pauseAll();musStarted=false;musHold=false;
  $('musrows').innerHTML=code?SLOTS.map(([s,l])=>`<label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700"><span style="min-width:150px">${l}</span><span id="mn-${s}" style="color:#9C968A;flex:1">nenhuma</span><button type="button" data-pl="${s}" style="font:800 14px Nunito;padding:8px 12px;border-radius:10px;border:2px solid #C9A227;background:transparent;color:#F3EFE4">▶ Tocar</button><button type="button" data-rs="${s}" style="font:800 14px Nunito;padding:8px 12px;border-radius:10px;border:2px solid #2E2E2E;background:transparent;color:#F3EFE4">⟲ Do início</button><input type="file" accept="audio/*,.mp3" data-s="${s}" style="max-width:220px"></label>`).join(''):'<span style="color:#9C968A">Aula sem data no calendário.</span>';
- const PEND=['DEZ/TONUS/03','DEZ/TONUS/04'];
- if(code)$('musrows').insertAdjacentHTML('afterbegin',`<div style="font-size:13px;color:#C9A227;font-weight:800">📁 No Google Drive: TÔNUS › Músicas › ${code.replace(/\//g,'-')}${PEND.includes(code)?' <span style="color:#C0504D">(trilha ainda não publicada na Central de trilhas)</span>':''}</div>`);
+ const PEND=['JAN/TONUS/01 2027','JAN/TONUS/02 2027','JAN/TONUS/03 2027','JAN/TONUS/04 2027','JAN/TONUS/A 2027','JAN/TONUS/B 2027'];
+ if(code)$('musrows').insertAdjacentHTML('afterbegin',`<div style="font-size:13px;color:#C9A227;font-weight:800">📁 No Google Drive: TÔNUS › Músicas › ${code.replace(/\//g,'-').replace(' ','-')}${PEND.includes(code)?' <span style="color:#C0504D">(trilha ainda não publicada na Central de trilhas)</span>':''}</div>`);
  if(code)$('musrows').insertAdjacentHTML('afterbegin',`<label style="display:block;padding:12px;border:2px dashed #C9A227;border-radius:12px;font-weight:800;text-align:center;cursor:pointer">📂 Escolher as 3 faixas de uma vez<input type="file" accept="audio/*,.mp3" multiple id="musall" style="display:none"></label>`);
  if(code)$('musall').onchange=async e=>{for(const f of e.target.files){const sl=/desafio/i.test(f.name)?'ch':/along/i.test(f.name)?'cd':'main';await dbPut(code+'|'+sl,{name:f.name,blob:f})}loadSlots(true)};
  document.querySelectorAll('#musrows [data-pl]').forEach(b=>b.onclick=e=>{e.preventDefault();playSlot(b.dataset.pl,false)});
@@ -520,14 +715,13 @@ $('skip').onclick=()=>{go(idx+1)};
 $('prev').onclick=()=>{if(seq[idx].sec-left>3)go(idx);else go(idx-1)};
 $('reset').onclick=()=>{musStarted=false;musHold=false;pos={};slotNow=null;lastAuto='-';pauseAll();running=false;relWake();go(0)};
 $('snd').onclick=()=>{unlock();sound=!sound;$('snd').textContent='Som: '+(sound?'ligado':'desligado');if(sound)setTimeout(()=>beep(880,.3,.35),60)};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.p===cur)return;running=false;pre=0;relWake();cur=b.dataset.p;curDay=forceDay||pickDay(cur);forceDay=null;seq=P[cur];idx=0;left=seq[0].sec;save();build()});
 function setTV(on){document.body.classList.toggle('tv',on);$('tvb').textContent=on?'📱 Sair da TV':'📺 Modo TV';try{localStorage.setItem('tonusTV',on?'1':'')}catch(e){}
  if(on){try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
  else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}}
 $('tvb').onclick=()=>setTV(!document.body.classList.contains('tv'));
 try{if(localStorage.getItem('tonusTV')==='1'||/[?&]tv/.test(location.search))setTV(true)}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)getWake()});
-build();requestAnimationFrame(t=>{last=t;tick(t)});
+renderMonth();build();requestAnimationFrame(t=>{last=t;tick(t)});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
 </body>
